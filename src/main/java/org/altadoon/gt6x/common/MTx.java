@@ -166,6 +166,8 @@ public class MTx {
 		MT.H3BO3.setLocal("Boric Acid");
 		MT.FeO3H3.setLocal("Ferric Hydroxide");
 		MT.DarkAsh.setLocal("Coal Ash");
+		MT.YttriumBariumCuprate.setLocal("Yttrium Barium Copper Oxide");
+
 		for (OreDictMaterial volcanic : new OreDictMaterial[] { MT.STONES.Komatiite, MT.STONES.Pumice, MT.STONES.Gabbro, MT.STONES.Basalt}) {
 			for (int i = 0; i < volcanic.mComponents.getComponents().size(); i++) {
 				OreDictMaterialStack mat = volcanic.mComponents.getComponents().get(i);
@@ -1818,11 +1820,7 @@ public class MTx {
 			.setMcfg(1, MT.H, U, MT.Ir, U, MT.C, 2*U, MT.O, 2*U, MT.I, 2*U)
 			.tooltip("HIr(CO)" + NUM_SUB[2] + "I" + NUM_SUB[2])
 			.heat(IrC3O3I3),
-	YBCO = dustdcmp(16511, "YBCO", SET_DULL, 10, 10, 10, 255, "Yttrium Barium Copper Oxide", "Yttrium Barium Cuprate")
-			.setMcfg(0, Y2O3, 2*U, BaO, 4*U, CuO, 6*U, MT.O, U)
-			.tooltip("YBa" + NUM_SUB[2] + "Cu" + NUM_SUB[3] + "O" + NUM_SUB[7])
-			.setLocal("Yttrium Barium Copper Oxide")
-			.put(INGOTS),
+	//TODO 16511 free
 	Durene = dustdcmp(16512, "Durene", SET_CUBE, 255, 255, 255, 255)
 			.setMcfg(1, MT.C, 10*U, MT.H, 14*U)
 			.heat(352, 465),
@@ -1899,7 +1897,7 @@ public class MTx {
 	YBaCuTMHD = dustdcmp(16536, "Yttrium Barium Copper TMHD complex mixture", SET_DULL, 200, 255, 150, 255)
 			.setMcfg(0, YTMHD, U, BaTMHD, 2*U, CuTMHD, 3*U)
 			.heat(150+C, 250+C)
-			.setBurning(YBCO, U),
+			.setBurning(MT.YttriumBariumCuprate, U),
 	YNO33 = dustdcmp(16537, "Yttrium Nitrate", SET_SHARDS, 250, 255, 255, 255)
 			.setMcfg(4, MT.Y, U, NO3, 3*U)
 			.tooltip("Y(NO" + NUM_SUB[3] + ")" + NUM_SUB[3])

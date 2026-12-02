@@ -321,8 +321,7 @@ public class Metallurgy extends GT6XFeature {
 		MT.ElectricalSteel.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MT.MeteoricSteel, 2*U), OM.stack(MTx.Fe3Si, 4*U)));
 
 		// Other alloys
-		MT.YttriumBariumCuprate.addAlloyingRecipe(new OreDictConfigurationComponent(20, OM.stack(MT.AnnealedCopper, 6*U), OM.stack(MTx.BaO, 4*U), OM.stack(MTx.Y2O3, 2*U)));
-		MT.YttriumBariumCuprate.addAlloyingRecipe(new OreDictConfigurationComponent(20, OM.stack(MT.Cu            , 6*U), OM.stack(MTx.BaO, 4*U), OM.stack(MTx.Y2O3, 2*U)));
+		MT.YttriumBariumCuprate.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MTx.Y2O3, U), OM.stack(MTx.BaO, 2*U), OM.stack(MTx.CuO, 3*U)));
 
 		MTx.BaS.addAlloyingRecipe(new OreDictConfigurationComponent(1, OM.stack(MT.OREMATS.Barite, 3*U), OM.stack(MT.C, U)));
 		MTx.SrS.addAlloyingRecipe(new OreDictConfigurationComponent(1, OM.stack(MT.OREMATS.Celestine, 3*U), OM.stack(MT.C, U)));
