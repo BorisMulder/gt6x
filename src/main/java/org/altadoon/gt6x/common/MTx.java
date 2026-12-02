@@ -614,7 +614,7 @@ public class MTx {
 			.setPulver(MT.OREMATS.Wollastonite, U),
 	BlastFurnaceGas = registerGas(gas(16056, "Blast Furnace Gas", 0, 20, 30, 200)
 			.uumMcfg(0, MT.N, 9*U, MT.CO, 4*U, MT.CO2, 6*U, MT.H, U)
-			.put(FLAMMABLE, CENTRIFUGE)
+			.put(FLAMMABLE)
 			.heat(100, 200),
 			1650),
 	ZnCdVapour = registerGas(gas(16057, "Zinc-Cadmium Vapour", 200, 200, 210, 200)
@@ -1819,10 +1819,10 @@ public class MTx {
 			.tooltip("HIr(CO)" + NUM_SUB[2] + "I" + NUM_SUB[2])
 			.heat(IrC3O3I3),
 	YBCO = dustdcmp(16511, "YBCO", SET_DULL, 10, 10, 10, 255, "Yttrium Barium Copper Oxide", "Yttrium Barium Cuprate")
-			.setMcfg(0, Y2O3, U, BaO, 2*U, MT.Cu, 3*U, MT.O, 7*U)
+			.setMcfg(0, Y2O3, 2*U, BaO, 4*U, CuO, 6*U, MT.O, U)
 			.tooltip("YBa" + NUM_SUB[2] + "Cu" + NUM_SUB[3] + "O" + NUM_SUB[7])
 			.setLocal("Yttrium Barium Copper Oxide")
-			.put(INGOTS, CENTRIFUGE),
+			.put(INGOTS),
 	Durene = dustdcmp(16512, "Durene", SET_CUBE, 255, 255, 255, 255)
 			.setMcfg(1, MT.C, 10*U, MT.H, 14*U)
 			.heat(352, 465),
@@ -2044,7 +2044,28 @@ public class MTx {
 			.setMcfg(0, FeO, 6*U, MT.SiO2, 3*U)
 			.tooltip("Fe" + NUM_SUB[3] + "SiO" + NUM_SUB[5])
 			.setLocal("Siliceous Wüstite"),
-	END = null
+	Bixbyite = oredustdcmp(16605, "Bixbyite", SET_CUBE_SHINY, 30, 30, 30, 255)
+			.uumMcfg(0, MT.Fe, U, MT.Mn, U, MT.O, 3*U) // Idealised as Fe:Mn = 1:1
+			.tooltip("(Mn,Fe)" + NUM_SUB[2] + "O" + NUM_SUB[3])
+			.heat(MT.Fe2O3),
+	HCFM = alloy(16606, "HighCarbonFerromanganese", SET_METALLIC, 120, 110, 110)
+			.uumMcfg(0, MT.Fe, 2*U, MT.Mn, 2*U, MT.C, U)
+			.setLocal("High-Carbon Ferromanganese")
+			.heat(1250+C),
+	FeMn = alloy(16607, "Ferromanganese", SET_METALLIC, 170, 150, 150)
+			.uumAloy(0, MT.Fe, U, MT.Mn, U)
+			.heat(1350+C),
+	// Mn-rich slag from the duplex slag method of ferromanganese smelting
+	MnSlag = create(16608, "Manganese Slag", 100, 120, 90, 255)
+			.setMcfg(5, MnO, U, MT.SiO2, 3*U)
+			.tooltip("MnSiO" + NUM_SUB[3])
+			.setTextures(SET_FLINT)
+			.put(G_DUST, GEMS, MORTAR, BRITTLE)
+			.heat(1520, 3000),
+	SiMn = alloy(16609, "Silicomanganese", SET_METALLIC, 150, 150, 160)
+			.uumAloy(0, MT.Mn, 3*U, MT.Si, 2*U)
+			.heat(1250+C),
+	NULL = null
 	;
 
 	@SuppressWarnings("unused")
@@ -2084,13 +2105,18 @@ public class MTx {
 						.aspects(TC.MORTUUS, 1, TC.POTENTIA, 1),
 				HCO3 = unused("Hydrogencarbonate")
 						// .put(ANION, DECOMPOSABLE)
-						.setMcfg(0, MT.H, U, MT.C, U, MT.O, 3*U)
+						.setMcfg(0, MT.H, U, MT.C, U, MT.O, 3*U),
+				Jacobsite = oredustdcmp(16604, "Jacobsite", SET_DULL, 40, 40, 50, 255)
+						.uumMcfg(0, MT.Mn, U, MT.Fe, 2*U, MT.O, 4*U)
+						.heat(MT.OREMATS.Magnetite)
 				;
 	}
 
 	static {
 		Zincite.remove(DUSTS); Zincite.remove(PLANTS);
 		Massicot.remove(DUSTS); Massicot.remove(PLANTS);
+
+		for (OreDictMaterial noCentrifuge : new OreDictMaterial[] {FeCr2, Fe3Si, FeMn, SiMn, Mg2Si}) noCentrifuge.remove(CENTRIFUGE);
 
 		MT.BlueSapphire  .uumMcfg(6, MT.Al2O3, 5*U, MT.Fe2O3, U);
 		MT.Ruby          .uumMcfg(6, MT.Al2O3, 5*U, Cr2O3, U);
@@ -2122,6 +2148,9 @@ public class MTx {
 		addMolten(FeCr2);
 		addMolten(ConverterSlag);
 		addMolten(DRISlag);
+		addMolten(MnSlag);
+		// tapped well above its melting point, like pig iron, so that the BF slag stays liquid
+		addMolten(HCFM, C+1450);
 		addMolten(Phenol);
 		addMolten(LiF);
 		addMolten(SiGe);

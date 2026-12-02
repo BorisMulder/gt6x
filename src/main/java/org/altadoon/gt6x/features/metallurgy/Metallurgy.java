@@ -104,7 +104,7 @@ public class Metallurgy extends GT6XFeature {
 				.setMaterialStats(-1, U)
 				.forceItemGeneration(MT.Fe2O3, MT.OREMATS.Magnetite, MTx.Ironsand, MT.OREMATS.BasalticMineralSand, MT.OREMATS.GraniticMineralSand, MTx.FeO,
 					MT.OREMATS.Garnierite, MT.OREMATS.Cassiterite, MT.OREMATS.Chromite, MT.OREMATS.Malachite, MTx.PbO, MTx.ZnO, MT.MnO2, MTx.MnO, MTx.Co3O4, MTx.CoO, MTx.Sb2O3,
-					MTx.SiliceousHematite, MTx.SiliceousMagnetite, MTx.SiliceousWuestite)
+					MTx.SiliceousHematite, MTx.SiliceousMagnetite, MTx.SiliceousWuestite, MTx.Bixbyite)
 				.add(TOOLTIP_MATERIAL, UNIFICATABLE);
 		PrefixItem item = new PrefixItem(MOD_ID, MD.GT.mID, "gt6x.meta.sinter" , sinter); if (COMPAT_FR != null) COMPAT_FR.addToBackpacks("miner", ST.make(item, 1, W));
 
@@ -229,6 +229,8 @@ public class Metallurgy extends GT6XFeature {
 		MT.OREMATS.Celestine.addOreByProducts(MT.Gypsum);
 		MTx.FeCO3.addOreByProducts(MTx.MnCO3, MT.OREMATS.Smithsonite, MT.MgCO3, MT.OREMATS.Barite, MT.CaF2);
 		MTx.MnCO3.addOreByProducts(MTx.FeCO3, MT.OREMATS.Smithsonite, MT.MgCO3, MT.OREMATS.Barite, MT.CaF2);
+		MT.OREMATS.Magnetite.addOreByProducts(MTx.Bixbyite);
+		MT.Fe2O3.addOreByProducts(MTx.Bixbyite);
 	}
 
 	private void removeAlloySmeltingRecipe(OreDictMaterial mat) {
@@ -295,10 +297,10 @@ public class Metallurgy extends GT6XFeature {
 		MT.DamascusSteel.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.C, U), OM.stack(MT.WroughtIron, 100*U)));
 
 		// Steel Alloys
-		MT.StainlessSteel.addAlloyingRecipe(new OreDictConfigurationComponent(36, OM.stack(MT.Steel,16*U), OM.stack(MT.Invar, 12*U), OM.stack(MT.Cr, 4*U), OM.stack(MT.Mn, 4*U)));
-		MT.StainlessSteel.addAlloyingRecipe(new OreDictConfigurationComponent(36, OM.stack(MT.Steel,24*U), OM.stack(MT.Nichrome, 5*U), OM.stack(MT.Cr, 3*U), OM.stack(MT.Mn, 4*U)));
-		MT.StainlessSteel.addAlloyingRecipe(new OreDictConfigurationComponent(36, OM.stack(MT.Steel,14*U), OM.stack(MTx.FeCr2, 6*U), OM.stack(MT.Invar, 12*U), OM.stack(MT.Mn, 4*U)));
+		MT.StainlessSteel.addAlloyingRecipe(new OreDictConfigurationComponent(18, OM.stack(MT.Steel,10*U), OM.stack(MTx.FeCr2, 6*U), OM.stack(MT.Invar, 12*U), OM.stack(MTx.FeMn, 4*U)));
+		MT.StainlessSteel.addAlloyingRecipe(new OreDictConfigurationComponent(72, OM.stack(MT.Steel,37*U), OM.stack(MT.Nichrome, 10*U), OM.stack(MTx.FeCr2, 9*U), OM.stack(MTx.FeMn, 16*U)));
 
+		MTx.FeMn.addAlloyingRecipe(new OreDictConfigurationComponent(2, OM.stack(MT.Steel, U), OM.stack(MT.Mn, U)));
 		MT.Invar.addAlloyingRecipe(new OreDictConfigurationComponent(3, OM.stack(MT.Steel,2*U), OM.stack(MT.Ni, U)));
 
 		MT.TinAlloy.addAlloyingRecipe(new OreDictConfigurationComponent(2, OM.stack(MT.Steel, U), OM.stack(MT.Sn, U)));
@@ -333,9 +335,9 @@ public class Metallurgy extends GT6XFeature {
 	private void addMTEs() {
 		OreDictMaterial mat;
 		mat = MT.WroughtIron;    MTEx.gt6xMTEReg.add("Blast Furnace Part ("+mat.getLocal()+")", "Multiblock Machines", MTEx.IDs.BFPartIron   .get(), 17101, MultiTileEntityMultiBlockPart.class, mat.mToolQuality, 64, MTEx.MachineBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS,  6.0F, NBT_RESISTANCE,  6.0F, NBT_TEXTURE, "blastfurnaceparts", NBT_DESIGNS, 1), "hP ", "PF ", "   ", 'P', plate.dat(mat), 'F', MTEx.gt6MTEReg.getItem(18000)); // fire bricks
-		MTEx.gt6xMTEReg.add("Blast Furnace ("     +mat.getLocal()+")", "Multiblock Machines", MTEx.IDs.BFIron       .get(), 17101, MultiTileEntityBlastFurnace  .class, mat.mToolQuality, 16, MTEx.MachineBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS,  6.0F, NBT_RESISTANCE,  6.0F, NBT_TEXTURE, "blastfurnace"     , NBT_DESIGN, MTEx.IDs.BFPartIron .get(), NBT_INPUT, 32, NBT_INPUT_MIN, 8 , NBT_INPUT_MAX, 32, NBT_ENERGY_ACCEPTED, TD.Energy.KU, NBT_RECIPEMAP, RMx.BlastFurnace, NBT_INV_SIDE_AUTO_OUT, SIDE_LEFT, NBT_TANK_SIDE_OUT, SBIT_L|SBIT_R|SBIT_U, NBT_TANK_SIDE_AUTO_OUT, SIDE_TOP, NBT_CHEAP_OVERCLOCKING, true, NBT_NEEDS_IGNITION, true), "PwP", "PRh", "yFP", 'P', plateCurved.dat(mat), 'R', stickLong.dat(mat), 'F', MTEx.gt6xMTEReg.getItem(MTEx.IDs.BFPartIron.get()));
+		MTEx.gt6xMTEReg.add("Blast Furnace ("     +mat.getLocal()+")", "Multiblock Machines", MTEx.IDs.BFIron       .get(), 17101, MultiTileEntityBlastFurnace  .class, mat.mToolQuality, 16, MTEx.MachineBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS,  6.0F, NBT_RESISTANCE,  6.0F, NBT_TEXTURE, "blastfurnace"     , NBT_DESIGN, MTEx.IDs.BFPartIron .get(), NBT_INPUT, 32, NBT_INPUT_MIN, 8 , NBT_INPUT_MAX, 32, NBT_ENERGY_ACCEPTED, TD.Energy.KU, NBT_RECIPEMAP, RMx.BlastFurnace, NBT_INV_SIDE_AUTO_OUT, SIDE_LEFT, NBT_TANK_SIDE_OUT, SBIT_L|SBIT_R|SBIT_U, NBT_TANK_SIDE_AUTO_OUT, SIDE_TOP, NBT_CHEAP_OVERCLOCKING, true, NBT_NEEDS_IGNITION, true), "ywh", "PRP", "PFP", 'P', pipeSmall.dat(mat), 'R', stickLong.dat(mat), 'F', MTEx.gt6xMTEReg.getItem(MTEx.IDs.BFPartIron.get()));
 		mat = MT.Steel;          MTEx.gt6xMTEReg.add("Blast Furnace Part ("+mat.getLocal()+")", "Multiblock Machines", MTEx.IDs.BFPartSteel  .get(), 17101, MultiTileEntityMultiBlockPart.class, mat.mToolQuality, 64, MTEx.MachineBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS,  6.0F, NBT_RESISTANCE,  6.0F, NBT_TEXTURE, "blastfurnaceparts", NBT_DESIGNS, 1), "hP ", "PF ", "   ", 'P', plate.dat(mat), 'F', MTEx.gt6MTEReg.getItem(18000)); // fire bricks
-		MTEx.gt6xMTEReg.add("Blast Furnace ("     +mat.getLocal()+")", "Multiblock Machines", MTEx.IDs.BFSteel      .get(), 17101, MultiTileEntityBlastFurnace  .class, mat.mToolQuality, 16, MTEx.MachineBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS,  6.0F, NBT_RESISTANCE,  6.0F, NBT_TEXTURE, "blastfurnace"     , NBT_DESIGN, MTEx.IDs.BFPartSteel.get(), NBT_INPUT, 32, NBT_INPUT_MIN, 8 , NBT_INPUT_MAX, 32, NBT_ENERGY_ACCEPTED, TD.Energy.KU, NBT_RECIPEMAP, RMx.BlastFurnace, NBT_INV_SIDE_AUTO_OUT, SIDE_LEFT, NBT_TANK_SIDE_OUT, SBIT_L|SBIT_R|SBIT_U, NBT_TANK_SIDE_AUTO_OUT, SIDE_TOP, NBT_CHEAP_OVERCLOCKING, true, NBT_NEEDS_IGNITION, true), "PwP", "PRh", "yFP", 'P', plateCurved.dat(mat), 'R', stickLong.dat(mat), 'F', MTEx.gt6xMTEReg.getItem(MTEx.IDs.BFPartSteel.get()));
+		MTEx.gt6xMTEReg.add("Blast Furnace ("     +mat.getLocal()+")", "Multiblock Machines", MTEx.IDs.BFSteel      .get(), 17101, MultiTileEntityBlastFurnace  .class, mat.mToolQuality, 16, MTEx.MachineBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS,  6.0F, NBT_RESISTANCE,  6.0F, NBT_TEXTURE, "blastfurnace"     , NBT_DESIGN, MTEx.IDs.BFPartSteel.get(), NBT_INPUT, 32, NBT_INPUT_MIN, 8 , NBT_INPUT_MAX, 32, NBT_ENERGY_ACCEPTED, TD.Energy.KU, NBT_RECIPEMAP, RMx.BlastFurnace, NBT_INV_SIDE_AUTO_OUT, SIDE_LEFT, NBT_TANK_SIDE_OUT, SBIT_L|SBIT_R|SBIT_U, NBT_TANK_SIDE_AUTO_OUT, SIDE_TOP, NBT_CHEAP_OVERCLOCKING, true, NBT_NEEDS_IGNITION, true), "ywh", "PRP", "PFP", 'P', pipeSmall.dat(mat), 'R', stickLong.dat(mat), 'F', MTEx.gt6xMTEReg.getItem(MTEx.IDs.BFPartSteel.get()));
 
 		mat = MT.Al2O3;          MTEx.gt6xMTEReg.add("Cowper Stove"                           , "Multiblock Machines", MTEx.IDs.CowperStove  .get(), 17101, MultiTileEntityCowperStove   .class, mat.mToolQuality, 16, MTEx.MachineBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS,  8.0F, NBT_RESISTANCE,  8.0F, NBT_TEXTURE, "cowperstove"      , NBT_INPUT, 32, NBT_INPUT_MIN, 16, NBT_INPUT_MAX, 64, NBT_ENERGY_ACCEPTED, TD.Energy.HU, NBT_RECIPEMAP, RMx.CowperStove, NBT_TANK_SIDE_AUTO_OUT, SIDE_TOP, NBT_PARALLEL, 64, NBT_PARALLEL_DURATION, true), "IPI", "PSP", "wIh", 'I', ingot.dat(mat), 'P', pipeMedium.dat(MT.StainlessSteel), 'S', MTEx.gt6xMTEReg.getItem(MTEx.IDs.AluminaCheckerBricks.get()));
 
@@ -372,27 +374,21 @@ public class Metallurgy extends GT6XFeature {
 			highHeatSintering = new ICondition.And(ANTIMATTER.NOT, EXTRUDER, OreDictMaterialCondition.meltmin(3300), fullforge());
 
 	private void addRecipes() {
-		// slag melts @ 1540
-		OreDictMaterialStack[][] smeltLiquidSlag = new OreDictMaterialStack[][] {
+		OreDictMaterialStack[][] smeltOxides = new OreDictMaterialStack[][] {
 				{new OreDictMaterialStack(MT.Fe2O3, 5), new OreDictMaterialStack(MT.PigIron, 2)},
 				{new OreDictMaterialStack(MT.OREMATS.Magnetite, 7), new OreDictMaterialStack(MT.PigIron, 3)},
 				{new OreDictMaterialStack(MTx.FeO, 2), new OreDictMaterialStack(MT.PigIron, 1)},
 				{new OreDictMaterialStack(MT.OREMATS.Chromite, 7), new OreDictMaterialStack(MTx.FeCr2, 3)},
-		};
-		OreDictMaterialStack[][] smeltSolidSlag = new OreDictMaterialStack[][] {
 				{new OreDictMaterialStack(MT.OREMATS.Garnierite, 1), new OreDictMaterialStack(MT.Ni, 1)},
 				{new OreDictMaterialStack(MT.OREMATS.Cassiterite, 1), new OreDictMaterialStack(MT.Sn, 1)},
 				{new OreDictMaterialStack(MT.OREMATS.Malachite, 5), new OreDictMaterialStack(MT.Cu, 1)},
 				{new OreDictMaterialStack(MTx.PbO, 1), new OreDictMaterialStack(MT.Pb, 1)},
-				{new OreDictMaterialStack(MTx.MnO, 1), new OreDictMaterialStack(MT.Mn, 1)},
-				{new OreDictMaterialStack(MT.MnO2, 1), new OreDictMaterialStack(MT.Mn, 1)},
 				{new OreDictMaterialStack(MTx.CoO, 2), new OreDictMaterialStack(MT.Co, 1)},
 				{new OreDictMaterialStack(MTx.Co3O4, 7), new OreDictMaterialStack(MT.Co, 3)},
 				{new OreDictMaterialStack(MTx.Sb2O3, 5), new OreDictMaterialStack(MT.Sb, 2)}
 		};
 
-		FluidStack blast = MTx.HotBlast.gas(U1000, true);
-		RMx.CowperStove.addRecipe0(false, 16, 128, FL.Air.make(1000), FL.mul(blast, 1000), ZL_IS);
+		RMx.CowperStove.addRecipe0(false, 16, 128, FL.Air.make(1000), MTx.HotBlast.gas(U, true), ZL_IS);
 
 		// reduction stops around 1:1 CO/CO2 ratio, which we assume is the molar ratio inside blast furnace gas.
 		// This means the optimal reaction (sinter + hot blast) becomes close to 2 MO + 2 C + O -> M + CO + CO2 (i.e. 1 coal per oxygen atom in the ore). M can be any (fractional) amount of metal atoms.
@@ -403,182 +399,30 @@ public class Metallurgy extends GT6XFeature {
 		// Each 1 C is turned into 5 BF gas.
 
 		// Each recipe is scaled by mult so that it produces an even amount of metal. Every 2 metal produced uses 1 flux and produces 1 slag.
-		for (OreDictMaterialStack[] stacks : smeltLiquidSlag) {
+		for (OreDictMaterialStack[] stacks : smeltOxides) {
 			long mult = stacks[1].mAmount % 2 == 0 ? 1 : 2;
-			long slagAmount = stacks[1].mAmount * mult / 2;
-			long oxygenCount = oxygenCount(stacks[0].mMaterial);
-			long CAmount;
-
-			for (ItemStack coalDust : ST.array(dust.mat(MT.PetCoke, 1), dust.mat(MT.CoalCoke, 1), dust.mat(MT.LigniteCoke, 3), dust.mat(MT.Charcoal, 2), dust.mat(MT.C, 1))) {
-				for (OreDictMaterial flux : new OreDictMaterial[]{MT.CaCO3, MT.STONES.Limestone, MT.Chalk}) {
-					RMx.Sintering.addRecipeX(true, 16, 32 * mult, ST.array(ST.tag(3), dust.mat(stacks[0].mMaterial, stacks[0].mAmount * mult), ST.mul(oxygenCount * mult, coalDust), dust.mat(flux, slagAmount)), sinter.mat(stacks[0].mMaterial, stacks[0].mAmount * mult));
-				}
-			}
-
-			for (ItemStack coal : ST.array(ingot.mat(MT.PetCoke, 1), ingot.mat(MT.CoalCoke, 1), ingot.mat(MT.LigniteCoke, 3), ingot.mat(MT.Charcoal, 2), gem.mat(MT.PetCoke, 1), gem.mat(MT.CoalCoke, 1), gem.mat(MT.LigniteCoke, 3), gem.mat(MT.Charcoal, 2))) {
-				for (OreDictPrefix ore : new OreDictPrefix[]{crushed, crushedTiny, crushedPurified, crushedPurifiedTiny, crushedCentrifuged, crushedCentrifugedTiny}) {
-					long oreMult = UT.Code.divup(stacks[0].mAmount * mult * U, ore.mAmount);
-					for (OreDictMaterial flux : new OreDictMaterial[]{MT.CaCO3, MT.STONES.Limestone, MT.Chalk}) {
-						// ore chunks with cold air (least efficent)
-						CAmount = (oxygenCount * 2 + 2) * mult;
-						RMx.BlastFurnace.addRecipeX(true, 8, 512 * mult,
-								ST.array(ore.mat(stacks[0].mMaterial, oreMult), ST.mul(CAmount, coal), dust.mat(flux, slagAmount)),
-								FL.Air.make(CAmount * 2500),
-								FL.array(stacks[1].mMaterial.liquid(stacks[1].mAmount * mult * U, false), MTx.Slag.liquid(slagAmount * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))
-						);
-
-						// ore chunks with blast (second most efficient)
-						CAmount = (oxygenCount + 2) * mult;
-						RMx.BlastFurnace.addRecipeX(true, 8, 256 * mult,
-								ST.array(ore.mat(stacks[0].mMaterial, oreMult), ST.mul(CAmount, coal), dust.mat(flux, slagAmount)),
-								FL.mul(blast, CAmount * 2500),
-								FL.array(stacks[1].mMaterial.liquid(stacks[1].mAmount * mult * U, false), MTx.Slag.liquid(slagAmount * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))
-						);
-					}
-				}
-
-				// sinters with cold air (second least efficient)
-				CAmount = (oxygenCount * 2 + 1) * mult;
-				RMx.BlastFurnace.addRecipeX(true, 8, 256 * mult,
-						ST.array(sinter.mat(stacks[0].mMaterial, stacks[0].mAmount * mult), ST.mul((oxygenCount + 1) * mult, coal)),
-						FL.Air.make(CAmount * 2500),
-						FL.array(stacks[1].mMaterial.liquid(stacks[1].mAmount * mult * U, false), MTx.Slag.liquid(slagAmount * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))
-				);
-				// sinters with blast (most efficient)
-				CAmount = (oxygenCount + 1) * mult;
-				RMx.BlastFurnace.addRecipeX(true, 8, 128 * mult,
-						ST.array(sinter.mat(stacks[0].mMaterial, stacks[0].mAmount * mult), ST.mul(mult, coal)),
-						FL.mul(blast, CAmount * 2500),
-						FL.array(stacks[1].mMaterial.liquid(stacks[1].mAmount * mult * U, false), MTx.Slag.liquid(slagAmount * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))
-				);
-			}
-		}
-		for (OreDictMaterialStack[] stacks : smeltSolidSlag) {
-			long mult = stacks[1].mAmount % 2 == 0 ? 1 : 2;
-			long slagAmount = stacks[1].mAmount * mult / 2;
-			long oxygenCount = oxygenCount(stacks[0].mMaterial);
-			long CAmount;
-
-			for (ItemStack coalDust : ST.array(dust.mat(MT.PetCoke, 1), dust.mat(MT.CoalCoke, 1), dust.mat(MT.LigniteCoke, 3), dust.mat(MT.Charcoal, 2), dust.mat(MT.C, 1))) {
-				for (OreDictMaterial flux : new OreDictMaterial[]{MT.CaCO3, MT.STONES.Limestone, MT.Chalk}) {
-					RMx.Sintering.addRecipeX(true, 16, 32 * mult, ST.array(ST.tag(3), dust.mat(stacks[0].mMaterial, stacks[0].mAmount * mult), ST.mul(oxygenCount * mult, coalDust), dust.mat(flux, slagAmount)), sinter.mat(stacks[0].mMaterial, stacks[0].mAmount * mult));
-				}
-			}
-
-			for (ItemStack coal : ST.array(ingot.mat(MT.PetCoke, 1), ingot.mat(MT.CoalCoke, 1), ingot.mat(MT.LigniteCoke, 3), ingot.mat(MT.Charcoal, 2), gem.mat(MT.PetCoke, 1), gem.mat(MT.CoalCoke, 1), gem.mat(MT.LigniteCoke, 3), gem.mat(MT.Charcoal, 2))) {
-				for (OreDictPrefix ore : new OreDictPrefix[]{crushed, crushedTiny, crushedPurified, crushedPurifiedTiny, crushedCentrifuged, crushedCentrifugedTiny}) {
-					long oreMult = UT.Code.divup(stacks[0].mAmount * mult * U, ore.mAmount);
-					for (OreDictMaterial flux : new OreDictMaterial[]{MT.CaCO3, MT.STONES.Limestone, MT.Chalk}) {
-						// ore chunks with cold air (least efficent)
-						CAmount = (oxygenCount * 2 + 2) * mult;
-						RMx.BlastFurnace.addRecipeX(true, 8, 512 * mult,
-								ST.array(ore.mat(stacks[0].mMaterial, oreMult), ST.mul(CAmount, coal), dust.mat(flux, slagAmount)),
-								FL.array(FL.Air.make(CAmount * 2500)),
-								FL.array(stacks[1].mMaterial.liquid(stacks[1].mAmount * mult * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false)),
-								gem.mat(MTx.Slag, slagAmount)
-						);
-						// ore chunks with blast (second most efficient)
-						CAmount = (oxygenCount + 2) * mult;
-						RMx.BlastFurnace.addRecipeX(true, 8, 256 * mult,
-								ST.array(ore.mat(stacks[0].mMaterial, oreMult), ST.mul(CAmount, coal), dust.mat(flux, slagAmount)),
-								FL.array(FL.mul(blast, CAmount * 2500)),
-								FL.array(stacks[1].mMaterial.liquid(stacks[1].mAmount * mult * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false)),
-								gem.mat(MTx.Slag, slagAmount)
-						);
-					}
-				}
-				// sinters with cold air (second least efficient)
-				CAmount = (oxygenCount * 2 + 1) * mult;
-				RMx.BlastFurnace.addRecipeX(true, 8, 256 * mult,
-						ST.array(sinter.mat(stacks[0].mMaterial, stacks[0].mAmount * mult), ST.mul((oxygenCount + 1) * mult, coal)),
-						FL.array(FL.Air.make(CAmount * 2500)),
-						FL.array(stacks[1].mMaterial.liquid(stacks[1].mAmount * mult * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false)),
-						gem.mat(MTx.Slag, slagAmount)
-				);
-				// sinters with blast (most efficient)
-				CAmount = (oxygenCount + 1) * mult;
-				RMx.BlastFurnace.addRecipeX(true, 8, 128 * mult,
-						ST.array(sinter.mat(stacks[0].mMaterial, stacks[0].mAmount * mult), ST.mul(mult, coal)),
-						FL.array(FL.mul(blast, CAmount * 2500)),
-						FL.array(stacks[1].mMaterial.liquid(stacks[1].mAmount * mult * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false)),
-						gem.mat(MTx.Slag, slagAmount)
-				);
-			}
+			addBlastFurnaceRecipes(stacks[0].mMaterial, stacks[0].mAmount * mult, true, true, CALCITE_FLUXES, stacks[1].mAmount * mult / 2, MTx.Slag, oxygenCount(stacks[0].mMaterial) * mult, mult, stacks[1].mMaterial.liquid(stacks[1].mAmount * mult * U, false));
 		}
 
-		// ZnO: 2 ZnO -> 1 Zn, doubled to get an even amount of metal. Zn goes into the off gas (7 Zn-rich BF gas = 1 Zn + 6 BF gas) and produces different slag.
-		final long znMult = 2, znSlag = 1, znOxygen = oxygenCount(MTx.ZnO);
-		// Mineral sands: 10 sand = 7 magnetite (-> 3 Fe) + 3 gangue, doubled to get an even amount of metal. The gangue needs extra flux, so 6 flux/slag per 10 sand.
-		final long sandMult = 2, sandSlag = 6 * sandMult, sandOxygen = oxygenCount(MT.OREMATS.Magnetite);
-		final long siOxygen = oxygenCount(MT.SiO2);
+		// Limonite dust to Hematite sinters
 		final long limoniteOxygen = oxygenCount(MT.Fe2O3);
-
 		for (ItemStack coalDust : ST.array(dust.mat(MT.PetCoke, 1), dust.mat(MT.CoalCoke, 1), dust.mat(MT.LigniteCoke, 3), dust.mat(MT.Charcoal, 2), dust.mat(MT.C, 1))) {
-			for (OreDictMaterial flux : new OreDictMaterial[]{MT.CaCO3, MT.STONES.Limestone, MT.Chalk}) {
-				RMx.Sintering.addRecipeX(true, 16, 32 * znMult, ST.array(ST.tag(3), dust.mat(MTx.ZnO, 2 * znMult), ST.mul(znOxygen * znMult, coalDust), dust.mat(flux, znSlag)), sinter.mat(MTx.ZnO, 2 * znMult));
-
+			for (OreDictMaterial flux : CALCITE_FLUXES) {
+				// 8 limonite -> 5 Fe2O3 (water is driven off)
 				for (OreDictMaterial limonite : new OreDictMaterial[] {MT.OREMATS.YellowLimonite, MT.OREMATS.BrownLimonite}) {
 					RMx.Sintering.addRecipeX(true, 16, 32, ST.array(ST.tag(3), dust.mat(limonite, 8), ST.mul(limoniteOxygen, coalDust), dust.mat(flux, 1)), sinter.mat(MT.Fe2O3, 5));
 				}
-
-				for (OreDictMaterial[] mineralSand : mineralSands()) {
-					RMx.Sintering.addRecipeX(true, 16, 32 * sandMult, ST.array(ST.tag(3), dust.mat(mineralSand[0], 10 * sandMult), ST.mul(sandOxygen * sandMult, coalDust), dust.mat(flux, sandSlag)), sinter.mat(mineralSand[0], 10 * sandMult));
-				}
 			}
 		}
 
-		for (ItemStack coal : ST.array(ingot.mat(MT.PetCoke, 1), ingot.mat(MT.CoalCoke, 1), ingot.mat(MT.LigniteCoke, 3), ingot.mat(MT.Charcoal, 2), gem.mat(MT.PetCoke, 1), gem.mat(MT.CoalCoke, 1), gem.mat(MT.LigniteCoke, 3), gem.mat(MT.Charcoal, 2))) {
-			long CAmount;
+		// ZnO ores and sinters: 2 ZnO -> 1 Zn, doubled to get an even amount of metal. Zn goes into the off gas (7 Zn-rich BF gas = 1 Zn + 6 BF gas) and produces different slag.
+		final long znMult = 2, znOxygen = oxygenCount(MTx.ZnO);
+		addBlastFurnaceRecipes(MTx.ZnO, 2 * znMult, true, true, CALCITE_FLUXES, 1, MTx.ZnSlag, znOxygen * znMult, znMult, MTx.ZnCdVapour.gas(znMult * U, false));
 
-			// ZnO dusts
-			for (OreDictMaterial flux : new OreDictMaterial[] {MT.CaCO3, MT.STONES.Limestone, MT.Chalk}) {
-				CAmount = (znOxygen * 2 + 2) * znMult;
-				RMx.BlastFurnace.addRecipeX(true, 8, 512 * znMult,
-						ST.array(dust.mat(MTx.ZnO, 2 * znMult), ST.mul(CAmount, coal), dust.mat(flux, znSlag)),
-						FL.array(FL.Air.make(CAmount * 2500)),
-						FL.array(MTx.ZnCdVapour.gas(znMult * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false)),
-						gem.mat(MTx.ZnSlag, znSlag)
-				);
-				CAmount = (znOxygen + 2) * znMult;
-				RMx.BlastFurnace.addRecipeX(true, 8, 256 * znMult,
-						ST.array(dust.mat(MTx.ZnO, 2 * znMult), ST.mul(CAmount, coal), dust.mat(flux, znSlag)),
-						FL.array(FL.mul(blast, CAmount * 2500)),
-						FL.array(MTx.ZnCdVapour.gas(znMult * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false)),
-						gem.mat(MTx.ZnSlag, znSlag)
-				);
-			}
-
-			// ZnO sinters
-			CAmount = (znOxygen * 2 + 1) * znMult;
-			RMx.BlastFurnace.addRecipeX(true, 8, 256 * znMult,
-					ST.array(sinter.mat(MTx.ZnO, 2 * znMult), ST.mul((znOxygen + 1) * znMult, coal)),
-					FL.array(FL.Air.make(CAmount * 2500)),
-					FL.array(MTx.ZnCdVapour.gas(znMult * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false)),
-					gem.mat(MTx.ZnSlag, znSlag)
-			);
-			CAmount = (znOxygen + 1) * znMult;
-			RMx.BlastFurnace.addRecipeX(true, 8, 128 * znMult,
-					ST.array(sinter.mat(MTx.ZnO, 2 * znMult), ST.mul(znMult, coal)),
-					FL.array(FL.mul(blast, CAmount * 2500)),
-					FL.array(MTx.ZnCdVapour.gas(znMult * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false)),
-					gem.mat(MTx.ZnSlag, znSlag)
-			);
-
-			// Mineral sands (sinters only)
-			for (OreDictMaterial[] mineralSand : mineralSands()) {
-				CAmount = (sandOxygen * 2 + 1) * sandMult;
-				RMx.BlastFurnace.addRecipeX(true, 8, 256 * sandMult,
-						ST.array(sinter.mat(mineralSand[0], 10 * sandMult), ST.mul((sandOxygen + 1) * sandMult, coal)),
-						FL.array(FL.Air.make(CAmount * 2500)),
-						FL.array(MT.PigIron.liquid(3 * sandMult * U, false), MTx.Slag.liquid(sandSlag * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))
-				);
-				CAmount = (sandOxygen + 1) * sandMult;
-				RMx.BlastFurnace.addRecipeX(true, 8, 128 * sandMult,
-						ST.array(sinter.mat(mineralSand[0], 10 * sandMult), ST.mul(sandMult, coal)),
-						FL.array(FL.mul(blast, CAmount * 2500)),
-						FL.array(MT.PigIron.liquid(3 * sandMult * U, false), MTx.Slag.liquid(sandSlag * U, false), MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))
-				);
-			}
+		// Mineral sands (sinters only): 10 sand = 7 magnetite (-> 3 Fe) + 3 gangue, doubled to get an even amount of metal. The gangue needs extra flux, so 6 flux/slag per 10 sand.
+		final long sandMult = 2, sandSlag = 6 * sandMult, sandOxygen = oxygenCount(MT.OREMATS.Magnetite);
+		for (OreDictMaterial[] mineralSand : mineralSands()) {
+			addBlastFurnaceRecipes(mineralSand[0], 10 * sandMult, false, true, CALCITE_FLUXES, sandSlag, MTx.Slag, sandOxygen * sandMult, sandMult, MT.PigIron.liquid(3 * sandMult * U, false));
 		}
 
 		// Low-grade ferrosilicon: silica replaces calcite as flux and is co-reduced with the iron ore (SiO2 + 2 C -> Si + 2 CO), so no slag forms.
@@ -588,8 +432,9 @@ public class Metallurgy extends GT6XFeature {
 		siliceousSinters.put(MT.Fe2O3, MTx.SiliceousHematite);
 		siliceousSinters.put(MT.OREMATS.Magnetite, MTx.SiliceousMagnetite);
 		siliceousSinters.put(MTx.FeO, MTx.SiliceousWuestite);
+		final long siOxygen = oxygenCount(MT.SiO2);
 
-		for (OreDictMaterialStack[] stacks : smeltLiquidSlag) {
+		for (OreDictMaterialStack[] stacks : smeltOxides) {
 			OreDictMaterial siliceous = siliceousSinters.get(stacks[0].mMaterial);
 			if (siliceous == null) continue;
 			long mult = stacks[1].mAmount % 3 == 0 ? 1 : 3;
@@ -598,7 +443,6 @@ public class Metallurgy extends GT6XFeature {
 			long sinterAmount = oreAmount + 3 * siCount;
 			long totalOxygen = oxygenCount(stacks[0].mMaterial) * mult + siOxygen * siCount;
 			FluidStack fe3si = MTx.Fe3Si.liquid(4 * siCount * U, false);
-			long CAmount;
 
 			for (ItemStack coalDust : ST.array(dust.mat(MT.PetCoke, 1), dust.mat(MT.CoalCoke, 1), dust.mat(MT.LigniteCoke, 3), dust.mat(MT.Charcoal, 2), dust.mat(MT.C, 1))) {
 				RMx.Sintering.addRecipeX(true, 16, 32 * mult, ST.array(ST.tag(3), dust.mat(stacks[0].mMaterial, oreAmount), ST.mul(totalOxygen, coalDust), dust.mat(MT.SiO2, 3 * siCount)), sinter.mat(siliceous, sinterAmount));
@@ -616,42 +460,12 @@ public class Metallurgy extends GT6XFeature {
 				}
 			}
 
-			for (ItemStack coal : ST.array(ingot.mat(MT.PetCoke, 1), ingot.mat(MT.CoalCoke, 1), ingot.mat(MT.LigniteCoke, 3), ingot.mat(MT.Charcoal, 2), gem.mat(MT.PetCoke, 1), gem.mat(MT.CoalCoke, 1), gem.mat(MT.LigniteCoke, 3), gem.mat(MT.Charcoal, 2))) {
-				for (OreDictPrefix ore : new OreDictPrefix[]{crushed, crushedTiny, crushedPurified, crushedPurifiedTiny, crushedCentrifuged, crushedCentrifugedTiny}) {
-					long oreMult = UT.Code.divup(oreAmount * U, ore.mAmount);
-					// skip recipes whose inputs don't fit in a single stack (e.g. tiny ore chunks of the large Fe2O3 batch)
-					if (oreMult > 64) continue;
-					// ore chunks with cold air (least efficient)
-					CAmount = totalOxygen * 2 + 2 * mult;
-					if (CAmount * coal.stackSize <= 64) RMx.BlastFurnace.addRecipeX(true, 8, 512 * mult,
-							ST.array(ore.mat(stacks[0].mMaterial, oreMult), ST.mul(CAmount, coal), dust.mat(MT.SiO2, 3 * siCount)),
-							FL.array(FL.Air.make(CAmount * 2500)),
-							FL.array(fe3si, MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))
-					);
-					// ore chunks with blast (second most efficient)
-					CAmount = totalOxygen + 2 * mult;
-					if (CAmount * coal.stackSize <= 64) RMx.BlastFurnace.addRecipeX(true, 8, 256 * mult,
-							ST.array(ore.mat(stacks[0].mMaterial, oreMult), ST.mul(CAmount, coal), dust.mat(MT.SiO2, 3 * siCount)),
-							FL.array(FL.mul(blast, CAmount * 2500)),
-							FL.array(fe3si, MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))
-					);
-				}
-				// sinters with cold air (second least efficient)
-				CAmount = totalOxygen * 2 + mult;
-				RMx.BlastFurnace.addRecipeX(true, 8, 256 * mult,
-						ST.array(sinter.mat(siliceous, sinterAmount), ST.mul(totalOxygen + mult, coal)),
-						FL.array(FL.Air.make(CAmount * 2500)),
-						FL.array(fe3si, MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))
-				);
-				// sinters with blast (most efficient)
-				CAmount = totalOxygen + mult;
-				RMx.BlastFurnace.addRecipeX(true, 8, 128 * mult,
-						ST.array(sinter.mat(siliceous, sinterAmount), ST.mul(mult, coal)),
-						FL.array(FL.mul(blast, CAmount * 2500)),
-						FL.array(fe3si, MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))
-				);
-			}
+			// silica-fluxed ores, and the siliceous sinters
+			addBlastFurnaceRecipes(stacks[0].mMaterial, oreAmount, true, false, new OreDictMaterial[] {MT.SiO2}, 3 * siCount, null, totalOxygen, mult, fe3si);
+			addBlastFurnaceRecipes(siliceous, sinterAmount, false, true, null, 0, null, totalOxygen, mult, fe3si);
 		}
+
+		addFerromanganeseRecipes();
 
 		// Pidgeon Process
 		RMx.BlastFurnace.addRecipeX(true, 8, 640, ST.array(dust.mat(MTx.CalcinedDolomite, 8), dust.mat(MT.Si, 1), dust.mat(MT.SiO2, 3)), ZL_FS, FL.array(MT.Mg.gas(2*U, false)), gem.mat(MTx.Slag, 10));
@@ -853,13 +667,22 @@ public class Metallurgy extends GT6XFeature {
 
 		// Misc direct reduction
 		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.PbO  , 1), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Pb, 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.MnO  , 1), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Mn, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MT .MnO2 , 1), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MTx.MnO, 1));
 		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.GeO2 , 3), MT.H.gas(4*U, true), MT.H2O.liquid(6*U, false), dust.mat(MT.Ge, 1));
 		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.In2O3, 5), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.In, 2));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.Sb2O3, 5), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.Sb, 2));
 		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.Bi2O3, 5), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.Bi, 2));
 		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.BiCl3, 4), MT.H.gas(3*U, true), MT.HCl.gas   (6*U, false), dust.mat(MT.Bi, 1));
 		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MT.WO3   , 4), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.W , 1));
 		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.MoO3 , 4), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.Mo, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.HgO  , 2), MT.H.gas(2*U, true), FL.array(MT.H2O.liquid(3*U, false), MT.Hg.liquid(U, false)));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.CdO  , 2), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Cd, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.CoO  , 2), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Co, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.Co3O4, 7), MT.H.gas(8*U, true), MT.H2O.liquid(12*U, false), dust.mat(MT.Co, 3));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MT.OREMATS.Garnierite, 1), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Ni, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MT.OREMATS.Cassiterite, 1), MT.H.gas(4*U, true), MT.H2O.liquid(6*U, false), dust.mat(MT.Sn, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.NH4ReO4, 6), FL.array(MT.H.gas(7*U, true)), FL.array(MT.H2O.liquid(12*U, false), MT.NH3.gas(U, false)), dust.mat(MT.Re, 1));
+
 
 		RM.Compressor.addRecipe1(true, 16, 32, dust.mat(MTx.SpongeIron, 1), ingot.mat(MTx.HBI, 1));
 
@@ -874,10 +697,22 @@ public class Metallurgy extends GT6XFeature {
 		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.MnO  , 3 *U), 600, OM.stack(MT.Mn, 3*U), OM.stack(MT.Al2O3, 5 *U));
 		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT .Fe2O3, 5 *U), 600, OM.stack(MT.Fe, 2*U), OM.stack(MT.Al2O3, 5 *U));
 		RMx.Thermite.addRecipe(0, 8 , OMx.stacks(MT.Al, 8 *U, MT.OREMATS.Magnetite, 21*U), 600, OM.stack(MT.Fe, 9*U), OM.stack(MT.Al2O3, 20*U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.FeO  , 4 *U), 600, OM.stack(MT.Fe, 2*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.FeO  , 6 *U), 600, OM.stack(MT.Fe, 3*U), OM.stack(MT.Al2O3, 5 *U));
 		RMx.Thermite.addRecipe(0, 8 , OMx.stacks(MT.Al, 8 *U, MTx.Co3O4, 21*U), 600, OM.stack(MT.Co, 9*U), OM.stack(MT.Al2O3, 20*U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.BaO  , 6 *U), 600, OM.stack(MT.Ba, 3*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.SrO  , 6 *U), 600, OM.stack(MT.Sr, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.CoO  , 6 *U), 600, OM.stack(MT.Co, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.BaO  , 3 *U), 600, OM.stack(MT.Ba, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.SrO  , 3 *U), 600, OM.stack(MT.Sr, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT .Li2O , 9 *U), 600, OM.stack(MT.Li, 6*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MT .SiO2 , 9 *U), 600, OM.stack(MT.Si, 3*U), OM.stack(MT.Al2O3, 10*U));
+		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MTx.GeO2 , 9 *U), 600, OM.stack(MT.Ge, 3*U), OM.stack(MT.Al2O3, 10*U));
+		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MT.OREMATS.Cassiterite, 3*U), 600, OM.stack(MT.Sn, 3*U), OM.stack(MT.Al2O3, 10*U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT.OREMATS.Garnierite , 3*U), 600, OM.stack(MT.Ni, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.CuO  , 3 *U), 600, OM.stack(MT.Cu, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.PbO  , 3 *U), 600, OM.stack(MT.Pb, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Sb2O3, 5 *U), 600, OM.stack(MT.Sb, 2*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Bi2O3, 5 *U), 600, OM.stack(MT.Bi, 2*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.In2O3, 5 *U), 600, OM.stack(MT.In, 2*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Ga2O3, 5 *U), 600, OM.stack(MT.Ga, 2*U), OM.stack(MT.Al2O3, 5 *U));
 
 		// Calcinothermic reduction
 		RMx.Thermite.addRecipe(0, 5, OMx.stacks(MT.Ca, 5*U, MT .V2O5 , 7*U), 600, OM.stack(MT.V , 2*U), OM.stack(MTx.CaO, 10*U));
@@ -886,12 +721,25 @@ public class Metallurgy extends GT6XFeature {
 		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Cr2O3, 5*U), 600, OM.stack(MT.Cr, 2*U), OM.stack(MTx.CaO, 6 *U));
 		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.MoO3 , 4*U), 600, OM.stack(MT.Mo,   U), OM.stack(MTx.CaO, 6 *U));
 		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MT .WO3  , 4*U), 600, OM.stack(MT.W ,   U), OM.stack(MTx.CaO, 6 *U));
-		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MT .MnO2 , 3*U), 600, OM.stack(MT.Mn,   U), OM.stack(MTx.CaO, 4 *U));
+		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MT .MnO2 , U  ), 600, OM.stack(MT.Mn,   U), OM.stack(MTx.CaO, 4 *U));
 		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.MnO  , U  ), 600, OM.stack(MT.Mn,   U), OM.stack(MTx.CaO, 2 *U));
 		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MT .Fe2O3, 5*U), 600, OM.stack(MT.Fe, 2*U), OM.stack(MTx.CaO, 6 *U));
 		RMx.Thermite.addRecipe(0, 4, OMx.stacks(MT.Ca, 4*U, MT.OREMATS.Magnetite, 7*U), 600, OM.stack(MT.Fe, 3*U), OM.stack(MTx.CaO, 8*U));
 		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, U  , MTx.FeO  , 2*U), 600, OM.stack(MT.Fe,   U), OM.stack(MTx.CaO, 2 *U));
 		RMx.Thermite.addRecipe(0, 4, OMx.stacks(MT.Ca, 4*U, MTx.Co3O4, 7*U), 600, OM.stack(MT.Co, 3*U), OM.stack(MTx.CaO, 8 *U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.CoO  , 2*U), 600, OM.stack(MT.Co,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.BaO  , U  ), 600, OM.stack(MT.Ba,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.SrO  , U  ), 600, OM.stack(MT.Sr,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MT .SiO2 , 3*U), 600, OM.stack(MT.Si,   U), OM.stack(MTx.CaO, 4 *U));
+		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MTx.GeO2 , 3*U), 600, OM.stack(MT.Ge,   U), OM.stack(MTx.CaO, 4 *U));
+		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MT.OREMATS.Cassiterite, U), 600, OM.stack(MT.Sn   , U), OM.stack(MTx.CaO, 4*U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MT.OREMATS.Garnierite , U), 600, OM.stack(MT.Ni   , U), OM.stack(MTx.CaO, 2*U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.CuO  , U  ), 600, OM.stack(MT.Cu,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.PbO  , U  ), 600, OM.stack(MT.Pb,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Sb2O3, 5*U), 600, OM.stack(MT.Sb, 2*U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Bi2O3, 5*U), 600, OM.stack(MT.Bi, 2*U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.In2O3, 5*U), 600, OM.stack(MT.In, 2*U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Ga2O3, 5*U), 600, OM.stack(MT.Ga, 2*U), OM.stack(MTx.CaO, 6 *U));
 		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.ScF3 , 8*U), 600, OM.stack(MT.Sc, 2*U), OM.stack(MT.CaF2, 9 *U));
 		RMx.Thermite.addRecipe(0, 4, OMx.stacks(MT.Ca, 4*U, MT.Adamantine, 7*U), 600, OM.stack(MT.Ad, 3*U), OM.stack(MTx.CaO, 8*U));
 
@@ -961,6 +809,167 @@ public class Metallurgy extends GT6XFeature {
 		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 42*U, MT.Cr      , 4 *U, MT.Al, 8*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT .Mo       , U  , MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
 		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 26*U, MT.Nichrome, 20*U, MT.Al, 8*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT .Mo       , U  , MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
 		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 29*U, MT.Nichrome, 10*U, MT.Al, 8*U, MT.Co, 3*U, MT.Ru, 2*U, MT.Ta, U, MTx.Hastelloy, 9*U, MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
+	}
+
+	private static final OreDictMaterial[] CALCITE_FLUXES = {MT.CaCO3, MT.STONES.Limestone, MT.Chalk};
+
+	/**
+	 * Adds blast furnace recipes for a material, as ore chunks + flux and/or as (pre-fluxed) sinters,
+	 * each with every type of coal, with cold air and with hot blast, following the coal rules in addRecipes().
+	 * If sinters are allowed and the material has a dust, the sintering recipes (dust + coal dust + flux -> sinter) are added as well.
+	 * Recipes with inputs that don't fit in a single stack are skipped.
+	 * @param amount the amount of the material per recipe, in material units
+	 * @param fluxes the flux materials to make the ore and sinter recipes with, each in its own recipe
+	 * @param fluxCount the amount of flux dust added to the ore and sinter recipes (0 for none)
+	 * @param slag the slag material, of which fluxCount units are produced (null for none). It is liquid if the hottest product is above the slag's melting point, or solid (gems) otherwise.
+	 * @param oxygen number of O atoms removed from the charge, costing coal (also the coal dust used for sintering)
+	 * @param extra the number of additional coal per recipe (for sinters), or half of it (for ores). Also scales the duration.
+	 * @param products the liquid or gaseous products, excluding the slag and BF gas
+	 */
+	private static void addBlastFurnaceRecipes(OreDictMaterial mat, long amount, boolean allowOres, boolean allowSinters, OreDictMaterial[] fluxes, long fluxCount, OreDictMaterial slag, long oxygen, long extra, FluidStack... products) {
+		FluidStack[] fluidOutputs = products;
+		ItemStack[] outputs = ZL_IS;
+		if (slag != null && fluxCount > 0) {
+			long temperature = 0;
+			for (FluidStack product : products) temperature = Math.max(temperature, FL.temperature(product));
+			if (temperature >= slag.mMeltingPoint) {
+				fluidOutputs = Code.concatArrays(products, FL.array(slag.liquid(fluxCount * U, false)));
+			} else {
+				outputs = ST.array(gem.mat(slag, fluxCount));
+			}
+		}
+
+		ItemStack[][] fluxStacks;
+		if (fluxCount <= 0) {
+			fluxStacks = new ItemStack[][] {ZL_IS};
+		} else {
+			fluxStacks = new ItemStack[fluxes.length][];
+			for (int i = 0; i < fluxes.length; i++) fluxStacks[i] = ST.array(dust.mat(fluxes[i], fluxCount));
+		}
+
+		if (allowOres) for (OreDictPrefix ore : new OreDictPrefix[] {crushed, crushedTiny, crushedPurified, crushedPurifiedTiny, crushedCentrifuged, crushedCentrifugedTiny}) {
+			ItemStack ores = ore.mat(mat, UT.Code.divup(amount * U, ore.mAmount));
+			for (ItemStack[] flux : fluxStacks) addBlastFurnaceCharge(Code.concatArrays(ST.array(ores), flux), false, oxygen, extra, fluidOutputs, outputs);
+		}
+
+		if (allowSinters) {
+			ItemStack sinterStack = sinter.mat(mat, amount), dustStack = dust.mat(mat, amount);
+			// Materials without a dust (e.g. the siliceous sinters) have their sintering recipes added elsewhere
+			if (dustStack != null && amount <= 64) {
+				for (ItemStack coalDust : ST.array(dust.mat(MT.PetCoke, 1), dust.mat(MT.CoalCoke, 1), dust.mat(MT.LigniteCoke, 3), dust.mat(MT.Charcoal, 2), dust.mat(MT.C, 1))) {
+					if (oxygen * coalDust.stackSize > 64) continue;
+					for (ItemStack[] flux : fluxStacks) {
+						RMx.Sintering.addRecipeX(true, 16, 32 * extra, Code.concatArrays(ST.array(ST.tag(3), dustStack, ST.mul(oxygen, coalDust)), flux), sinterStack);
+					}
+				}
+			}
+			addBlastFurnaceCharge(ST.array(sinterStack), true, oxygen, extra, fluidOutputs, outputs);
+		}
+	}
+
+	/**
+	 * Adds blast furnace recipes for a fixed charge with every type of coal, with cold air and with hot blast, following the coal rules in addRecipes().
+	 * Recipes with inputs that don't fit in a single stack are skipped.
+	 * @param charge the ore/dust (+ flux) or sinter inputs, without the coal
+	 * @param sintered whether the charge consists of (pre-fluxed) sinters
+	 * @param oxygen number of O atoms removed from the charge, costing coal
+	 * @param extra the number of additional coal per recipe (for sinters), or half of it (for ores). Also scales the duration.
+	 */
+	private static void addBlastFurnaceCharge(ItemStack[] charge, boolean sintered, long oxygen, long extra, FluidStack[] fluidOutputs, ItemStack... outputs) {
+		for (ItemStack stack : charge) if (stack == null || stack.stackSize > 64) return;
+		for (ItemStack coal : ST.array(ingot.mat(MT.PetCoke, 1), ingot.mat(MT.CoalCoke, 1), ingot.mat(MT.LigniteCoke, 3), ingot.mat(MT.Charcoal, 2), gem.mat(MT.PetCoke, 1), gem.mat(MT.CoalCoke, 1), gem.mat(MT.LigniteCoke, 3), gem.mat(MT.Charcoal, 2))) {
+			for (boolean hotBlast : new boolean[] {false, true}) {
+				long CAmount, coalCount, duration;
+				if (sintered) {
+					CAmount   = hotBlast ? oxygen + extra : oxygen * 2 + extra;
+					coalCount = hotBlast ? extra : oxygen + extra;
+					duration  = (hotBlast ? 128 : 256) * extra;
+				} else {
+					CAmount   = hotBlast ? oxygen + 2 * extra : (oxygen + extra) * 2;
+					coalCount = CAmount;
+					duration  = (hotBlast ? 256 : 512) * extra;
+				}
+				if (coalCount * coal.stackSize > 64) continue;
+				FluidStack air = hotBlast ? MTx.HotBlast.gas(U1000, true) : FL.Air.make(1);
+				RMx.BlastFurnace.addRecipeX(true, 8, duration,
+						Code.concatArrays(charge, ST.array(ST.mul(coalCount, coal))),
+						FL.array(FL.mul(air, CAmount * 2500)),
+						Code.concatArrays(fluidOutputs, FL.array(MTx.BlastFurnaceGas.gas(CAmount * 5 * U, false))),
+						outputs
+				);
+			}
+		}
+	}
+
+	private void addFerromanganeseRecipes() {
+		// Mn oxides are never reduced to pure Mn here (pure Mn is made electrolytically or metallothermically). Instead, they are co-reduced with
+		// iron oxides into high-carbon ferromanganese (HCFM, Fe2Mn2C) or ferromanganese (FeMn), both with Fe:Mn = 1:1.
+		// Like the other ores, the Mn ores contain silica gangue in the ratio that 1 flux per 2 metal atoms turns into CaSiO3 slag.
+		// - BF (fluxed): HCFM + normal slag, ~80% Fe and Mn recovery.
+		// - EAF, discard slag method (fluxed with lime): FeMn directly + normal slag, ~80% Fe and Mn recovery.
+		// - EAF, duplex slag method (no flux): the gangue silica binds MnO into MnSiO3 slag, so more MnO2 is needed to get HCFM.
+		//   The slag is smelted again with pyrolusite into silicomanganese, which refines HCFM into FeMn. All Mn is recovered this way.
+
+		// Note: MnO2 and MnO have a common divider of 1, so 1 U of them is one formula unit (1 Mn atom).
+
+		// Mn-Fe minerals from iron ores and Mn oxides:
+		// Fe3O4 + 3 MnO2 -> 3 FeMnO3 + O; Fe2O3 + 2 MnO2 -> 2 FeMnO3 + O; Fe3O4 + 3 MnO + O -> 3 FeMnO3; Fe2O3 + 2 MnO + O -> 2 FeMnO3
+		RM.Mixer.addRecipe2(true, 16, 96, dust.mat(MT.OREMATS.Magnetite, 7), dust.mat(MT.MnO2, 3), ZL_FS, FL.array(MT.O.gas(2*U, false)), dust.mat(MTx.Bixbyite, 21));
+		RM.Mixer.addRecipe2(true, 16, 64 , dust.mat(MT.Fe2O3           , 5), dust.mat(MT.MnO2, 2), ZL_FS, FL.array(MT.O.gas(  U, false)), dust.mat(MTx.Bixbyite , 10));
+		RM.Mixer.addRecipe2(true, 16, 96, dust.mat(MT.OREMATS.Magnetite, 7), dust.mat(MTx.MnO, 3), FL.array(MT.O.gas(U, true)), ZL_FS, dust.mat(MTx.Bixbyite, 21));
+		RM.Mixer.addRecipe2(true, 16, 64 , dust.mat(MT.Fe2O3           , 5), dust.mat(MTx.MnO, 2), FL.array(MT.O.gas(U, true)), ZL_FS, dust.mat(MTx.Bixbyite , 10));
+
+		// BF: the charge is Fe10Mn10 (1:1); 2 Fe and 2 Mn are lost to the slag as FeO and MnO, leaving 4 HCFM (Fe8Mn8C4). 20 metal atoms -> 10 flux.
+		// Bixbyite: 10 FeMnO3, as fluxed sinter or as ore + flux. 30 - 4 = 26 O removed.
+		addBlastFurnaceRecipes(MTx.Bixbyite, 50, true, true, CALCITE_FLUXES, 10, MTx.Slag, 26, 4, MTx.HCFM.liquid(20*U, false));
+
+		// EAF, discard slag method: FeMn directly; about 1 in 5 of both the Fe and Mn is lost to the slag as FeO and MnO.
+		// 1 CaO per 2 metal atoms forms CaSiO3 (5 U each) with the gangue. The C removes the O of the reduced metals.
+		final long discardTemp = 1500+C;
+		// Fe5Mn5 -> 4 FeMn + FeO + MnO, 5 CaO -> 25 + 2 + 2 = 29 U slag
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.Bixbyite , 25*U, MTx.CaO, 10*U, MT.C, 13*U), discardTemp, OM.stack(MTx.FeMn, 8*U), OM.stack(MTx.Slag, 29*U), OM.stack(MT.CO, 13*2*U)); // 15 - 2 = 13 O
+		for (OreDictMaterial mn : new OreDictMaterial[] {MT.MnO2, MTx.MnO}) {
+			final long o = (mn == MT.MnO2 ? 2 : 1); // O per Mn
+			long O;
+			// Fe5Mn5 -> 4 FeMn + FeO + MnO, 5 CaO -> 25 + 2 + 2 = 29 U slag
+			O = 5 + 5*o - 2;
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.FeO, 10*U, mn, 5*U, MTx.CaO, 10*U, MT.C, O*U), discardTemp, OM.stack(MTx.FeMn, 8*U), OM.stack(MTx.Slag, 29*U), OM.stack(MT.CO, O*2*U));
+			// Fe6Mn6 -> 5 FeMn + FeO + MnO, 6 CaO -> 30 + 2 + 2 = 34 U slag
+			O = 8 + 6*o - 2;
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Magnetite, 14*U, mn, 6*U, MTx.CaO, 12*U, MT.C, O*U), discardTemp, OM.stack(MTx.FeMn, 10*U), OM.stack(MTx.Slag, 34*U), OM.stack(MT.CO, O*2*U));
+			// Fe10Mn10 -> 8 FeMn + 2 FeO + 2 MnO, 10 CaO -> 50 + 4 + 4 = 58 U slag
+			O = 15 + 10*o - 4;
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.Fe2O3, 25*U, mn, 10*U, MTx.CaO, 20*U, MT.C, O*U), discardTemp, OM.stack(MTx.FeMn, 16*U), OM.stack(MTx.Slag, 58*U), OM.stack(MT.CO, O*2*U));
+		}
+
+		// EAF, duplex slag method, step 1: HCFM (Fe2Mn2C) + MnSiO3. Without flux, every gangue SiO2 (half the number of metal atoms) binds one MnO.
+		// The C removes the O of the reduced metals, plus 1 C per HCFM.
+		final long duplexTemp = 1500+C;
+		for (OreDictMaterial mn : new OreDictMaterial[] {MT.MnO2, MTx.MnO}) {
+			final long o = (mn == MT.MnO2 ? 2 : 1); // O per Mn
+			long O;
+			// Fe2Mn6 + 4 SiO2 -> HCFM + 4 MnSiO3
+			O = 6 + 4*o - 4;
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.Bixbyite , 10*U, mn, 4*U, MT.C, (O+1)*U), duplexTemp, OM.stack(MTx.HCFM, 5*U), OM.stack(MTx.MnSlag, 20*U), OM.stack(MT.CO, O*2*U));
+			O = 3 + 6*o - 4;
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.Fe2O3     , 5 *U, mn, 6*U, MT.C, (O+1)*U), duplexTemp, OM.stack(MTx.HCFM, 5*U), OM.stack(MTx.MnSlag, 20*U), OM.stack(MT.CO, O*2*U));
+			O = 2 + 6*o - 4;
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.FeO      , 4 *U, mn, 6*U, MT.C, (O+1)*U), duplexTemp, OM.stack(MTx.HCFM, 5*U), OM.stack(MTx.MnSlag, 20*U), OM.stack(MT.CO, O*2*U));
+			// Fe6Mn18 + 12 SiO2 -> 3 HCFM + 12 MnSiO3
+			O = 8 + 18*o - 12;
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Magnetite, 14*U, mn, 18*U, MT.C, (O+3)*U), duplexTemp, OM.stack(MTx.HCFM, 15*U), OM.stack(MTx.MnSlag, 60*U), OM.stack(MT.CO, O*2*U));
+			// Step 2: silicomanganese from the slag and Mn oxide (whose gangue adds 1 SiO2 per 2 Mn): MnSiO3 + 2 MnOx (+ SiO2) + C -> Mn3Si2 + CO
+			O = 3 + 2*o + 2;
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.MnSlag, 5*U, mn, 2*U, MT.C, O*U), 1650+C, OM.stack(MTx.SiMn, 5*U), OM.stack(MT.CO, O*2*U));
+		}
+		// Step 3: silicothermic refining of HCFM. Si and C are oxidised by iron ore, and the silica is bound by lime:
+		// Fe2Mn2C + 2 Mn3Si2 + 3 Fe2O3 + 4 CaO -> 8 FeMn + CO + 4 CaSiO3
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MTx.HCFM, 5*U, MTx.SiMn, 10*U, MT.Fe2O3, 15*U, MTx.CaO , 8 *U), 600, OM.stack(MTx.FeMn, 16*U), OM.stack(MTx.Slag, 20*U), OM.stack(MT.CO, 2*U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MTx.HCFM, 5*U, MTx.SiMn, 10*U, MT.Fe2O3, 15*U, MT.CaCO3, 20*U), 600, OM.stack(MTx.FeMn, 16*U), OM.stack(MTx.Slag, 20*U), OM.stack(MT.CO, 2*U), OM.stack(MT.CO2, 12*U));
+
+		// Decarburisation of HCFM. Pure Mn can't be made this way.
+		RMx.Bessemer.addRecipe(0, 2, OMx.stacks(OM.stack(MTx.HCFM, 5*U), OM.stack(MT.Air, 3*U)), MTx.HCFM.mMeltingPoint, OM.stack(MTx.FeMn, 4*U));
+		RMx.BOF.addRecipe(0, 2, OMx.stacks(MTx.HCFM, 5*U, MT.O, U), MTx.HCFM.mMeltingPoint, OM.stack(MTx.FeMn, 4*U), OM.stack(MT.CO, 2*U)); // Fe2Mn2C + O -> 2 FeMn + CO
 	}
 
 	private void addOverrideRecipes() {
