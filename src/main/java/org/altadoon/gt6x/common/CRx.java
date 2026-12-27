@@ -14,12 +14,10 @@ import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import static gregapi.data.CS.F;
 import static gregapi.data.CS.W;
 import static gregapi.util.CR.DEL_OTHER_RECIPES;
 import static gregapi.util.CR.REV;

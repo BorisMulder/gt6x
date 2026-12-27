@@ -5,7 +5,6 @@ import gregapi.oredict.OreDictMaterial;
 import gregapi.tileentity.machines.MultiTileEntityBasicMachine;
 import gregapi.util.UT;
 import net.minecraft.init.Blocks;
-import org.altadoon.gt6x.common.Config;
 import org.altadoon.gt6x.features.GT6XFeature;
 import org.altadoon.gt6x.common.MTEx;
 

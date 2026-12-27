@@ -183,7 +183,7 @@ public class MultiItemRefillableTool extends MultiItem implements IFluidContaine
 	@Override public int getSpriteNumber() {return 1;}
 	@Override public boolean requiresMultipleRenderPasses() {return true;}
 	@Override @SideOnly(Side.CLIENT) public void registerIcons(IIconRegister aIconRegister) {/**/}
-	@Override @SuppressWarnings("deprecation") public boolean hasEffect(ItemStack stack) {return false;}
+	@Override public boolean hasEffect(ItemStack stack) {return false;}
 	@Override public boolean hasEffect(ItemStack stack, int renderPass) {return false;}
 	@Override public int getItemEnchantability() {return 0;}
 	@Override public boolean isBookEnchantable(ItemStack stack, ItemStack aBook) {return false;}

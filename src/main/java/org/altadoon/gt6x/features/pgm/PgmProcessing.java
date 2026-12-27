@@ -68,6 +68,7 @@ public class PgmProcessing extends GT6XFeature {
 				addWorldgen();
 				addComplexRecipes();
 			}
+            case Off -> {}
 		}
 	}
 

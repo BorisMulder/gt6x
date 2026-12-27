@@ -1,6 +1,5 @@
 package org.altadoon.gt6x.features.electronics;
 
-import com.google.common.collect.Iterables;
 import gregapi.code.ICondition;
 import gregapi.data.*;
 import gregapi.item.prefixitem.PrefixItem;

@@ -1,14 +1,12 @@
 package org.altadoon.gt6x.features.electronics;
 
 import gregapi.cover.CoverData;
-import gregapi.cover.ITileEntityCoverable;
 import gregapi.cover.covers.AbstractCoverAttachment;
 import gregapi.data.LH;
 import gregapi.data.TD;
 import gregapi.render.BlockTextureDefault;
 import gregapi.render.BlockTextureMulti;
 import gregapi.render.ITexture;
-import gregapi.tileentity.delegate.DelegatorTileEntity;
 import gregapi.tileentity.energy.ITileEntityEnergy;
 import gregapi.util.WD;
 import net.minecraft.entity.Entity;

@@ -155,6 +155,8 @@ public class MTELargeTurbineGasX extends MultiTileEntityLargeTurbineGas {
 						state = State.OFF;
 					}
 					break;
+                default:
+                    break;
 			}
 			idleTime++;
 		}

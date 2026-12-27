@@ -2,7 +2,6 @@ package org.altadoon.gt6x.features.metallurgy.utils;
 
 import gregapi.data.RM;
 import gregapi.oredict.OreDictMaterialStack;
-import gregapi.oredict.event.IOreDictListenerRecyclable;
 import gregapi.util.OM;
 import gregapi.util.ST;
 import gregapi.util.UT;
@@ -17,7 +16,7 @@ import static gregapi.data.TD.Prefix.ORE_PROCESSING_DIRTY;
  * This class makes sure that materials which have a melting point equal to their boiling point
  * (i.e. that sublime instead of melt), such as arsenic, are converted to a gas in the smelter.
  */
-public class RecyclingProcessingSublimation extends Loader_OreProcessing.RecyclingProcessing implements IOreDictListenerRecyclable {
+public class RecyclingProcessingSublimation extends Loader_OreProcessing.RecyclingProcessing {
 	@Override
 	public void onRecycleableRegistration(OreDictRecyclingContainer container) {
 		if (container.mItemData == null || !ST.ingredable(container.mStack)) return;

@@ -1,7 +1,6 @@
 package org.altadoon.gt6x.common;
 
 import gregapi.data.MD;
-import gregapi.item.prefixitem.PrefixItem;
 import gregapi.oredict.OreDictPrefix;
 import org.altadoon.gt6x.common.items.PrefixItemAnion;
 import org.altadoon.gt6x.common.items.PrefixItemCation;

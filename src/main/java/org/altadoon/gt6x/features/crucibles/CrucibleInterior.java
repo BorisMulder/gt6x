@@ -776,6 +776,7 @@ public class CrucibleInterior {
 					UT.Inventories.addStackToPlayerInventoryOrDrop(player, filledContainer, true);
 				}
 			}
+            default -> {}
 		}
 	}
 

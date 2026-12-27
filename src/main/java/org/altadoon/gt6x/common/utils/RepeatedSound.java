@@ -1,6 +1,6 @@
 package org.altadoon.gt6x.common.utils;
 
-public class RepeatedSound extends Sound implements Runnable {
+public class RepeatedSound extends Sound {
 	protected float volume = 0, pitch = 0;
 	protected int x = 0, y = 0, z = 0;
 	protected boolean playing = false;

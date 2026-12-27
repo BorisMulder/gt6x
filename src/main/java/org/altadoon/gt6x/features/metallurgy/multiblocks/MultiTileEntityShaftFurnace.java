@@ -19,7 +19,6 @@ import org.altadoon.gt6x.common.MTEx;
 import java.util.List;
 
 import static gregapi.data.CS.*;
-import static org.altadoon.gt6x.common.Log.LOG;
 
 public class MultiTileEntityShaftFurnace extends TileEntityBase10MultiBlockMachine {
 	@Override

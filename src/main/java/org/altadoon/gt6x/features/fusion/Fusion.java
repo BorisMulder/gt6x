@@ -2,7 +2,6 @@ package org.altadoon.gt6x.features.fusion;
 
 import gregapi.data.*;
 import gregapi.oredict.OreDictMaterial;
-import gregapi.recipes.Recipe;
 import gregapi.tileentity.machines.MultiTileEntityBasicMachine;
 import gregapi.tileentity.multiblocks.MultiTileEntityMultiBlockPart;
 import gregapi.util.CR;
