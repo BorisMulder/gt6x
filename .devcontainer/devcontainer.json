@@ -1,0 +1,52 @@
+{
+	"name": "GT6X",
+	// This JDK runs Gradle itself. The older JDKs used to compile and run the mod are
+	// downloaded by Gradle's toolchain support into the gradle-home volume.
+	"image": "mcr.microsoft.com/devcontainers/java:3-25-bookworm",
+	"remoteUser": "vscode",
+
+	"features": {
+		// Claude Code needs Node.
+		"ghcr.io/devcontainers/features/node:1": {},
+		"ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+	},
+
+	"containerEnv": {
+		// Makes .claude.json land inside the volume below as well.
+		"CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+	},
+
+	"mounts": [
+		// Keeps downloaded dependencies and JDKs across container rebuilds.
+		"source=gt6x-gradle-home,target=/home/vscode/.gradle,type=volume",
+		// Keeps the project cache separate from the one used by Gradle on the host.
+		"source=gt6x-project-cache-${devcontainerId},target=${containerWorkspaceFolder}/.gradle,type=volume",
+		// Keeps build output off the slow Windows mount, and separate from builds on the host.
+		"source=gt6x-build-${devcontainerId},target=${containerWorkspaceFolder}/build,type=volume",
+		// Keeps the Claude login, settings and history across container rebuilds.
+		"source=gt6x-claude-config,target=/home/vscode/.claude,type=volume",
+		// GT6 source for reference. Expects a gregtech6 checkout next to this repository.
+		"source=${localWorkspaceFolder}/../gregtech6,target=/home/vscode/repos/gregtech6,type=bind,readonly"
+	],
+
+	// New volumes are owned by root.
+	"postCreateCommand": "sudo chown vscode:vscode /home/vscode/.gradle /home/vscode/.claude .gradle build",
+
+	// Minecraft server (./gradlew runServer)
+	"forwardPorts": [25565],
+
+	"customizations": {
+		"vscode": {
+			"settings": {
+				// Building on save would collide with ./gradlew runs, as both write to build/.
+				"java.autobuild.enabled": false
+			},
+			"extensions": [
+				"anthropic.claude-code",
+				"vscjava.vscode-java-pack",
+				"vscjava.vscode-gradle",
+				"EditorConfig.EditorConfig"
+			]
+		}
+	}
+}
