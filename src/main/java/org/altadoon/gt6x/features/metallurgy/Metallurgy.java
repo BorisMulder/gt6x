@@ -165,7 +165,8 @@ public class Metallurgy extends GT6XFeature {
 		ANY.Steel.heat(MT.Steel);
 		MT.DamascusSteel.uumMcfg(100, MT.Fe, 100*U, MT.C, U).heat(MT.Steel);
 		MT.StainlessSteel.heat(1800, feBoilingPoint);
-		MT.HSLA.uumMcfg(0, MT.Fe, 96*U, MT.C, U, MT.Mn, 2*U, MT.Si, U, MT.V, U).hide(false);
+		MT.HSLA.uumMcfg(0, MT.Fe, 96*U, MT.C, U, MT.Mn, 2*U, MT.Si, U, MT.V, U).hide(false)
+				.tooltip("Fe" + NUM_SUB[96] + "CMn" + NUM_SUB[2] + "Si(V,Nb,Ti)"); // microalloyed with any one of V, Nb or Ti, see changeAlloySmeltingRecipes()
 	}
 
 	private void changeMaterialProperties() {
@@ -364,11 +365,16 @@ public class Metallurgy extends GT6XFeature {
 		MTx.FeV.addAlloyingRecipe(new OreDictConfigurationComponent(8, OM.stack(MT.VanadiumSteel, 5*U), OM.stack(MT.V, 3*U)));
 		MT.HSSG.addAlloyingRecipe(new OreDictConfigurationComponent(9, OM.stack(MT.TungstenSteel, 3*U), OM.stack(MT.W, U), OM.stack(MT.Cr, U), OM.stack(MT.Mo, 2*U), OM.stack(MTx.FeV, 2*U)));
 
-		// HSLA: Fe96Mn2SiV, ignoring the carbon content. Steel, Si source and V source may alloy with each other first (into Electrical Steel or Vanadiumsteel), the ratios remain correct in that case.
+		// HSLA: Fe96Mn2Si(V,Nb,Ti), ignoring the carbon content. Steel, Si source and V source may alloy with each other first (into Electrical Steel or Vanadiumsteel), the ratios remain correct in that case.
 		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 90*U), OM.stack(MTx.Fe3Si         , 4*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MTx.FeV         , 2*U)));
 		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 87*U), OM.stack(MTx.Fe3Si         , 4*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MT.VanadiumSteel, 5*U)));
 		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 88*U), OM.stack(MT.ElectricalSteel, 6*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MTx.FeV         , 2*U)));
 		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 85*U), OM.stack(MT.ElectricalSteel, 6*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MT.VanadiumSteel, 5*U)));
+		// Nb and Ti metal dissolve directly into the liquid steel. Vanadium metal alloys into Vanadiumsteel first.
+		for (OreDictMaterial microalloy : new OreDictMaterial[] {MT.Nb, MT.Ti}) {
+			MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 91*U), OM.stack(MTx.Fe3Si         , 4*U), OM.stack(MTx.FeMn, 4*U), OM.stack(microalloy, U)));
+			MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 89*U), OM.stack(MT.ElectricalSteel, 6*U), OM.stack(MTx.FeMn, 4*U), OM.stack(microalloy, U)));
+		}
 
 		// Other alloys
 		MT.YttriumBariumCuprate.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MTx.Y2O3, U), OM.stack(MTx.BaO, 2*U), OM.stack(MTx.CuO, 3*U)));
