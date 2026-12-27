@@ -2,6 +2,7 @@ package org.altadoon.gt6x.features.crucibles.recipes;
 
 import gregapi.code.ArrayListNoNulls;
 import gregapi.data.MT;
+import gregapi.data.TD;
 import gregapi.oredict.OreDictMaterial;
 import gregapi.oredict.OreDictMaterialStack;
 import gregapi.recipes.Recipe.RecipeMap;
@@ -91,7 +92,9 @@ public class RecipeMapMultiSmelting {
 			if (recipe.smeltingTemperature >= stack.mMaterial.mBoilingPoint) {
 				fluidOutputs.add(stack.mMaterial.gas(stack.mAmount, false));
 			} else {
-				ItemStack ingot = OM.ingotOrDust(stack.mMaterial, stack.mAmount);
+				ItemStack ingot = OM.ingot(stack.mMaterial, stack.mAmount);
+				if (ingot == null && stack.mMaterial.contains(TD.ItemGenerator.GEMS)) ingot = OM.gem(stack.mMaterial, stack.mAmount);
+				if (ingot == null) ingot = OM.dust(stack.mMaterial, stack.mAmount);
 				if (ingot != null) {
 					outputs.add(ingot);
 				} else if (recipe.smeltingTemperature >= stack.mMaterial.mMeltingPoint) {

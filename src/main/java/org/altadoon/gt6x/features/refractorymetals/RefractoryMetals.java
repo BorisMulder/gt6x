@@ -206,6 +206,19 @@ public class RefractoryMetals extends GT6XFeature {
 		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MTx.NH4Cl, 1), MTx.NaVO3Solution.liquid(11*U, true), MT.SaltWater.liquid(8*U, false), dust.mat(MTx.NH4VO3, 5));
 		RMx.Thermolysis.addRecipe1(true, 16, 128, dust.mat(MTx.NH4VO3, 10), ZL_FS, FL.array(MT.NH3.gas(2*U, false), MT.H2O.liquid(3*U, false)), dust.mat(MT.V2O5, 7));
 
+		// Salt roasting of vanadium slag, the roasted slag contains 4 NaVO3 + Fe2O3
+		// 2 FeV2O4 + 2 Na2CO3 + 5 O -> [4 NaVO3 + Fe2O3] + 2 CO2
+		for (FluidStack oxygen : FL.array(MT.O.gas(5*U, true), FL.Air.make(5*4000)))
+			RM.BurnMixer.addRecipe2(true, 16, 512, dust.mat(MTx.Coulsonite, 14), dust.mat(MT.Na2CO3, 12), oxygen, MT.CO2.gas(2*3*U, false), dust.mat(MTx.RoastedVSlag, 25));
+		// 2 FeV2O4 + 2 Na2SO4 + 3 O -> [4 NaVO3 + Fe2O3] + 2 SO2
+		for (FluidStack oxygen : FL.array(MT.O.gas(3*U, true), FL.Air.make(3*4000)))
+			RM.BurnMixer.addRecipe2(true, 16, 512, dust.mat(MTx.Coulsonite, 14), dust.mat(MT.Na2SO4, 14), oxygen, MT.SO2.gas(2*3*U, false), dust.mat(MTx.RoastedVSlag, 25));
+		// Leaching with water leaves the hematite behind
+		for (FluidStack water : FL.waters(4*2*3000))
+			RM.Bath.addRecipe1(true, 0, 512, dust.mat(MTx.RoastedVSlag, 25), water, MTx.NaVO3Solution.liquid(4*11*U, false), dust.mat(MT.Fe2O3, 5));
+		// 2 NaVO3 + H2SO4 -> V2O5 + Na2SO4 + H2O
+		RM.Mixer.addRecipe1(true, 16, 128, ST.tag(0), FL.array(MTx.NaVO3Solution.liquid(2*11*U, true), MT.H2SO4.liquid(7*U, true)), FL.array(MTx.Na2SO4Solution.liquid(10*U, false), MT.H2O.liquid(4*3*U, false)), dust.mat(MT.V2O5, 7));
+
 		if (!Gt6xMod.isEnabled(Metallurgy.class))
 			RM.Bath.addRecipe1(true, 0, 512*3, dust.mat(MT.V2O5, 21), FL.array(MT.Al.liquid(10*U, true)), FL.array(MT.V.liquid(6*U, false), MT.Al2O3.liquid(25*U, false)));
 

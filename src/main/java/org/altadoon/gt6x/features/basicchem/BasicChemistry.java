@@ -40,6 +40,12 @@ public class BasicChemistry extends GT6XFeature {
 		return "BasicChemistry";
 	}
 
+	/** GT6 creates its fluids during its own preInit using the melting/boiling points at that time. MTx must not be used yet! */
+	@Override
+	public void beforeGt6PreInit() {
+		changeMeltingPoints();
+	}
+
 	@Override
 	public void preInit() {
 		changeMaterialProperties();
@@ -65,6 +71,18 @@ public class BasicChemistry extends GT6XFeature {
 	public void afterGt6PostInit() {
 		changeRecipes();
 		changeElectrolysisRecipes();
+	}
+
+	private void changeMeltingPoints() {
+		// carbon and arsenic sublimate instead of melting
+		MT.C.heat(3915, 3915);
+		MT.As.heat(887, 887);
+		for (OreDictMaterial carbon : new OreDictMaterial[] { ANY.C, MT.C_13, MT.C_14, MT.Graphene, MT.Graphite })
+			carbon.heat(MT.C);
+		for (OreDictMaterial mat : new OreDictMaterial[] { MT.C, MT.C_13, MT.C_14, MT.As })
+			mat.remove(TD.Processing.MELTING);
+		for (OreDictMaterial mat : new OreDictMaterial[] { MT.CaCO3, MT.STONES.Limestone, MT.Chalk })
+			mat.heat(1250, mat.mBoilingPoint);
 	}
 
 	private void changeMaterialProperties() {
@@ -354,7 +372,9 @@ public class BasicChemistry extends GT6XFeature {
 			RM.Mixer.addRecipe1(true, 16, 32, ST.tag(3), FL.array(MTx.ConcHCl.liquid(5 * U, true), water), FL.array(MTx.DiluteHCl.liquid(8 * U, false)));
 			RM.Mixer.addRecipe0(true, 16, 128, FL.array(MTx.COCl2.gas(U, true), water), FL.array(MT.CO2.gas(3 * U, false), MT.HCl.gas(4 * U, false)));
 			RM.Mixer.addRecipe1(true, 16, 192, ST.tag(3), FL.array(MTx.FeCl2Solution.liquid(6 * U, true), MT.Cl.gas(U, true), FL.mul(water, 1, 2, true)), MTx.FeCl3Solution.liquid(17 * U2, true), NI);
+			RM.Mixer.addRecipe1(true, 16, 128, dust.mat(MT.Quicklime, 2), FL.array(MTx.NH4SO4Solution.liquid(10*U, true), water), FL.array(MT.NH3.gas(2*U, false)), dust.mat(MT.Gypsum, 6));
 		}
+		RM.Mixer.addRecipe1(true, 16, 128, dust.mat(MTx.CaOH2, 5), MTx.NH4SO4Solution.liquid(10*U, true), MT.NH3.gas(2*U, false), dust.mat(MT.Gypsum, 6));
 		RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MT.NaHCO3, 6), FL.array(MTx.ConcHCl.liquid(5*U, true)), FL.array(FL.Saltwater.make(8000), MT.CO2.gas(3*U, false)));
 		RM.Mixer.addRecipe0(true, 16, 600, FL.array(MT.VitriolOfClay.liquid(17*U, true), MTx.NaOHSolution.liquid(18*U, true)), FL.array(MTx.NaHSO4Solution.liquid(30*U, false)), OM.dust(MT.Al2O3, 5*U));
 

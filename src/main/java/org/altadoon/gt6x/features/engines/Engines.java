@@ -17,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import org.altadoon.gt6x.common.*;
+import org.altadoon.gt6x.common.MTEx.IDs;
 
 import static gregapi.data.CS.*;
 import static gregapi.data.OP.dust;
@@ -36,7 +37,7 @@ import java.util.List;
 import static org.altadoon.gt6x.features.engines.OreDictPrefixes.*;
 
 public class Engines extends GT6XFeature {
-	private static final OreDictMaterial[] ENGINE_MATERIALS = new OreDictMaterial[] { MT.Bronze, MT.ArsenicCopper, MT.ArsenicBronze, MT.IronCast, MTx.Alusil, MTx.Hastelloy, MTx.Ti6Al4V, MTx.TMS196 };
+	private static OreDictMaterial[] ENGINE_MATERIALS; // set after GT6 preInit, because MTx must not be loaded before that
 	private static final long[] ENGINE_OUTPUTS = new long[] { 16, 16, 24, 32, 64, 128, 256, 512 };
 	private static final OreDictMaterial[] CATALYTIC_CONVERTER_MATERIALS = new OreDictMaterial[] { MT.Pt, MT.Pd, MT.Rh };
 
@@ -54,6 +55,12 @@ public class Engines extends GT6XFeature {
 		return FEATURE_NAME;
 	}
 
+	@Override
+	public void afterGt6PreInit() {
+		ENGINE_MATERIALS = new OreDictMaterial[] { MT.Bronze, MT.ArsenicCopper, MT.ArsenicBronze, MT.IronCast, MTx.Alusil, MTx.Hastelloy, MTx.Ti6Al4V, MTx.TMS196 };
+	}
+
+	// Items must be registered here and not in afterGt6PreInit, otherwise their registry names start with gregtech: instead of gt6x:
 	@Override
 	public void preInit() {
 		FMx.engineOverhaulEnabled = true;

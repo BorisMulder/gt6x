@@ -4,6 +4,7 @@ import gregapi.code.HashSetNoNulls;
 import gregapi.code.ObjectStack;
 import gregapi.code.TagData;
 import gregapi.data.*;
+import gregapi.data.CS.IconsGT;
 import gregapi.enchants.Enchantment_Radioactivity;
 import gregapi.oredict.OreDictManager;
 import gregapi.oredict.OreDictMaterial;
@@ -24,7 +25,6 @@ import static gregapi.data.TD.ItemGenerator.*;
 import static gregapi.data.TD.Processing.*;
 import static gregapi.data.TD.Properties.*;
 import static gregapi.render.TextureSet.*;
-import static gregapi.render.TextureSet.SET_FINE;
 
 /** Materials for GT6X */
 public class MTx {
@@ -86,17 +86,12 @@ public class MTx {
 		MT.CO2.heat(195, 195);
 
 		MT.OREMATS.Wollastonite.setMcfg(0, MT.Quicklime, 2*U, MT.SiO2, 3*U).tooltip("CaSiO" + NUM_SUB[3]);
-		MT.PigIron .uumMcfg(5, MT.Fe, 5*U, MT.C, U).heat(1445, MT.Fe.mBoilingPoint).qual(3, 4.0, 128, 2).setAllToTheOutputOf(MT.PigIron);
-		MT.PigIron.remove(MOLTEN);
+		MT.PigIron.qual(3, 4.0, 128, 2).setAllToTheOutputOf(MT.PigIron);
 		MT.ElectricalSteel.setMcfg(6, MT.Steel, 5*U, MT.Si, U).tooltip("Fe" + NUM_SUB[5] + "Si"); // alloying recipes in Metallurgy
 		addMolten(MT.PigIron, C+1510);
-		MT.IronCast.setMcfg(8, MT.Fe, 8*U, MT.C, U).heat(1260+C, MT.Fe.mBoilingPoint).qual(3, 5.0, 256, 2).setAllToTheOutputOf(MT.IronCast).hide(false).add(DUSTS, PIPES);
+		MT.IronCast.qual(3, 5.0, 256, 2).setAllToTheOutputOf(MT.IronCast).hide(false).add(DUSTS, PIPES);
 		MT.Fe.mReRegistrations.remove(MT.IronCast); MT.IronCast.mToThis.remove(MT.Fe);
-		MT.WroughtIron.heat(MT.Fe.mMeltingPoint, MT.Fe.mBoilingPoint);
-		MT.Steel        .uumMcfg(100, MT.Fe, 100*U, MT.C, U).heat(1780, MT.Fe.mBoilingPoint);
-		ANY.Steel.heat(MT.Steel);
-		MT.DamascusSteel.uumMcfg(100, MT.Fe, 100*U, MT.C, U).heat(MT.Steel).qual(3,  6.0, 480, 2);
-		MT.StainlessSteel.heat(1800, MT.Fe.mBoilingPoint);
+		MT.DamascusSteel.qual(3,  6.0, 480, 2);
 		MT.Sodalite.uumMcfg(0, MT.Na, 8*U, MT.Al, 6*U, MT.Si, 6*U, MT.O, 24*U, MT.Cl, 2*U);
 		MT.Lazurite.uumMcfg(0, MT.Na, 7*U, MT.Ca, U, MT.Al, 6*U, MT.Si, 6*U, MT.S, 4*U, MT.O, 28*U, MT.H2O, 3*U)
 				.tooltip("Na" + NUM_SUB[7] + "CaAl" + NUM_SUB[6] + "Si" + NUM_SUB[6] + "O" + NUM_SUB[24] + "(SO" + NUM_SUB[4] + ")S" + NUM_SUB[3] + "(H" + NUM_SUB[2] + "O)");
@@ -192,33 +187,22 @@ public class MTx {
 		addMolten(MT.Nb);
 		addMolten(MT.Cd);
 
-		for (OreDictMaterial mat : new OreDictMaterial[] { MT.C, MT.C_13, MT.C_14, MT.As }) {
-			mat.remove(MELTING);
-		}
-
 		for (OreDictMaterial mat : new OreDictMaterial[] { MT.Coal, MT.CoalCoke, MT.PetCoke, MT.Charcoal, MT.Lignite, MT.LigniteCoke }) {
 			mat.heat(1200, mat.mBoilingPoint);
 		}
 
-		for (OreDictMaterial mat : new OreDictMaterial[] { MT.CaCO3, MT.STONES.Limestone, MT.Chalk }) {
-			mat.heat(1250, mat.mBoilingPoint);
-		}
-
-		addVapour(MT.C.heat(3915, 3915));
+		addVapour(MT.C);
 		addVapour(MT.C_13);
 		addVapour(MT.C_14);
-		ANY.C.heat(MT.C).addReRegistrationToThis(MT.C_13, MT.C_14);
+		ANY.C.addReRegistrationToThis(MT.C_13, MT.C_14);
 		addVapour(MT.Al);
-		addVapour(MT.As.heat(887, 887));
+		addVapour(MT.As);
 		addVapour(MT.Zn);
 		addVapour(MT.Mg);
 		addVapour(MT.K);
 		addVapour(MT.P.setLocal("Phosphorus"));
 
-		MT.Graphene.heat(MT.C).put(DUSTS);
-		MT.Graphite.heat(MT.C);
-		MT.C_13.heat(MT.C);
-		MT.C_14.heat(MT.C);
+		MT.Graphene.put(DUSTS);
 		MT.SiC.heat(3100, MT.Si.mBoilingPoint).setSmelting(MT.Graphite, U2);
 
 		makeRadioactive(MT.U_233, 2);
@@ -698,9 +682,8 @@ public class MTx {
 			.uumMcfg(0, MT.Pb, 5*U, MT.V, 3*U, MT.O, 12*U, MT.Cl, U)
 			.heat(C + 1910)
 			.tooltip("Pb" + NUM_SUB[5] + "(VO" + NUM_SUB[4] + ")" + NUM_SUB[3] + "Cl"),
-	NaVO3Solution = registerLiquid(liquid(16082, "Sodium Metavanadate Solution", 255, 200, 120, 255)
-			.uumMcfg(0, MT.Na, U, MT.V, U, MT.O, 3*U, MT.H2O, 6*U)
-			.heat(MT.H2O)),
+	NaVO3 = create(16082, "Sodium Metavanadate")
+			.uumMcfg(0, MT.Na, U, MT.V, U, MT.O, 3*U),
 	NH4VO3 = dustdcmp(16083, "Ammonium Metavanadate", SET_DULL, 255, 200, 150, 255)
 			.setMcfg(0, NH4, U, MT.V, U, MT.O, 3*U)
 			.tooltip("NH" + NUM_SUB[4] + "VO" + NUM_SUB[3])
@@ -830,7 +813,7 @@ public class MTx {
 			.heat(MT.CO),
 			1700),
 	HSST1 = alloymachine(16123, "HSS-T1", SET_METALLIC, 50, 50, 150)
-			.setMcfg(0, MT.Fe, 80*U, MT.C, 4*U, MT.W, 6*U, MT.Cr, 4*U, MT.V, U)
+			.setMcfg(0, MT.Fe, 79*U, MT.C, 4*U, MT.W, 6*U, MT.Cr, 4*U, MT.V, U)
 			.heat(2086, MT.Fe.mBoilingPoint)
 			.qual(3, 12.0, 6144, 5),
 	HSSM2 = alloymachine(16124, "HSS-M2", SET_METALLIC, 130, 130, 150)
@@ -1290,7 +1273,8 @@ public class MTx {
 	CoalAshLeachingSolution = registerLiquid(lquddcmp(16281, "Coal ash leaching solution", 150, 150, 150, 200)
 			.heat(MT.H2O)),
 	Hastelloy = alloymachine(16282, "Hastelloy", SET_COPPER, 230, 210, 180, PIPES)
-			.uumAloy(0, MT.Ni, 5*U, MT.Cr, 2*U, MT.Mo, U, MT.Co, U),
+			.uumAloy(0, MT.Ni, 5*U, MT.Cr, 2*U, MT.Mo, U, MT.Co, U)
+			.qual(MT.Ni),
 	OxalicAcid = dustdcmp(16283, "Oxalic Acid", SET_CUBE, 220, 235, 255, 200)
 			.uumMcfg(0, MT.H, 2*U, MT.C, 2*U, MT.O, 4*U)
 			.heat(463),
@@ -1544,10 +1528,12 @@ public class MTx {
 	// Engines, more oil processing
 	Ti6Al4V = alloymachine(16383, "Ti-6Al-4V", SET_COPPER, 191, 145, 255, "Titanium Alloy", PIPES)
 			.uumAloy(0, MT.Ti, 24*U, MT.Al, 3*U, MT.V, U)
-			.heat(1632+C),
+			.heat(1632+C)
+			.qual(2),
 	TMS196 = alloymachine(16384, "TMS-196", SET_SHINY, 255, 255, 204, PIPES)
 			.uumMcfg(0, MT.Ni, 42*U, MT.Al, 8*U, MT.Cr, 4*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT.Mo, U, MT.W, U, MT.Re, U)
-			.setLocal("TMS-196 Superalloy"),
+			.setLocal("TMS-196 Superalloy")
+			.qual(3),
 	Xylene = registerLiquid(lqudflam(16386, "Xylene", 255, 255, 255, 255)
 			.setMcfg(1, MT.C, 8*U, MT.H, 10*U)
 			.heat(226, 412)),
@@ -2063,6 +2049,24 @@ public class MTx {
 	SiMn = alloy(16609, "Silicomanganese", SET_METALLIC, 150, 150, 160)
 			.uumAloy(0, MT.Mn, 3*U, MT.Si, 2*U)
 			.heat(1250+C),
+	VPigIron = alloy(16610, "Vanadium Pig Iron", SET_METALLIC, 110, 0, 150)
+			.uumMcfg(0, MT.PigIron, 15*U, MT.V, U) // same Fe:V ratio as Vanadium Magnetite
+			.heat(MT.PigIron),
+	Coulsonite = dustdcmp(16611, "Coulsonite", SET_FLINT, 80, 80, 120, 255)
+			.setLocal("Vanadium Slag")
+			.uumMcfg(0, MT.Fe, U, MT.V, 2*U, MT.O, 4*U)
+			.put(GEMS, MORTAR, BRITTLE)
+			.heat(1700+C),
+	FeV = alloy(16612, "FerrovanadiumAlloy", SET_METALLIC, 90, 80, 110)
+			.setLocal("Ferrovanadium")
+			.uumAloy(0, MT.Fe, U, MT.V, U)
+			.heat(1750),
+	RoastedVSlag = dustdcmp(16613, "Roasted Vanadium Slag", SET_POWDER, 180, 90, 40, 255)
+			.setMcfg(0, NaVO3, 4*5*U, MT.Fe2O3, 5*U)
+			.heat(900+C),
+	NaVO3Solution = registerLiquid(liquid(16614, "Sodium Metavanadate Solution", 255, 200, 120, 255)
+			.uumMcfg(0, NaVO3, 5*U, MT.H2O, 6*U)
+			.heat(MT.H2O)),
 	NULL = null
 	;
 
@@ -2149,6 +2153,8 @@ public class MTx {
 		addMolten(MnSlag);
 		// tapped well above its melting point, like pig iron, so that the BF slag stays liquid
 		addMolten(HCFM, C+1450);
+		addMolten(VPigIron, C+1510);
+		addMolten(Fe3Si);
 		addMolten(Phenol);
 		addMolten(LiF);
 		addMolten(SiGe);
@@ -2183,6 +2189,19 @@ public class MTx {
 
 		HSST1.addEnchantmentForWeapons(Enchantment.sharpness, 4).addEnchantmentForAmmo(Enchantment.sharpness, 4).addEnchantmentForRanged(Enchantment.power, 4);
 		HSSM2.addEnchantmentForWeapons(Enchantment.sharpness, 4).addEnchantmentForAmmo(Enchantment.sharpness, 4).addEnchantmentForRanged(Enchantment.power, 4);
+
+		// GT6 uses "Ferrovanadium" as an alternative OreDict name for Vanadium Magnetite, move it to the actual alloy
+		OreDictMaterial ferrovanadiumAlias = OreDictMaterial.MATERIAL_MAP.get("Ferrovanadium");
+		if (ferrovanadiumAlias != null) {
+			MT.OREMATS.Ferrovanadium.mReRegistrations.remove(ferrovanadiumAlias);
+			ferrovanadiumAlias.mToThis.remove(MT.OREMATS.Ferrovanadium);
+		}
+		FeV.addIdenticalNames("Ferrovanadium");
+
+		// Magnetic Steel is polarized Electrical Steel. PARTS is needed to have an unmagnetized version of every magnetic item.
+		MT.ElectricalSteel.put(PARTS);
+		MT.SteelMagnetic.uumMcfg(0, MT.ElectricalSteel, U).steal(MT.ElectricalSteel)
+				.setAllToTheOutputOf(MT.ElectricalSteel);
 
 		MT.NeodymiumMagnetic.uumMcfg(0, Nd2Fe14B, U)
 				.setAllToTheOutputOf(Nd2Fe14B);

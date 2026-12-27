@@ -3,11 +3,15 @@ package org.altadoon.gt6x.features.metallurgy;
 import gregapi.code.ICondition;
 import gregapi.code.ItemStackContainer;
 import gregapi.data.*;
+import gregapi.data.CS.BlocksGT;
+import gregapi.data.CS.FluidsGT;
 import gregapi.item.prefixitem.PrefixItem;
 import gregapi.oredict.*;
 import gregapi.oredict.configurations.IOreDictConfigurationComponent;
 import gregapi.oredict.configurations.OreDictConfigurationComponent;
+import gregapi.recipes.IRecipeMapHandler;
 import gregapi.recipes.Recipe;
+import gregapi.recipes.handlers.RecipeMapHandlerMaterial;
 import gregapi.render.BlockTextureCopied;
 import gregapi.tileentity.machines.MultiTileEntityBasicMachine;
 import gregapi.tileentity.multiblocks.MultiTileEntityMultiBlockPart;
@@ -21,14 +25,17 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.fluids.FluidStack;
+import org.altadoon.gt6x.Gt6xMod;
 import org.altadoon.gt6x.common.*;
 import org.altadoon.gt6x.common.items.ILx;
 import org.altadoon.gt6x.common.utils.Code;
 import org.altadoon.gt6x.features.GT6XFeature;
+import org.altadoon.gt6x.features.crucibles.Crucibles;
 import org.altadoon.gt6x.features.electronics.MultiItemsElectronics;
 import org.altadoon.gt6x.features.metallurgy.multiblocks.*;
 import org.altadoon.gt6x.features.metallurgy.utils.RecipeMapHandlerPrefixSintering;
 import org.altadoon.gt6x.features.metallurgy.utils.RecyclingProcessingSublimation;
+import org.altadoon.gt6x.features.refractorymetals.RefractoryMetals;
 
 import java.util.*;
 
@@ -49,6 +56,12 @@ public class Metallurgy extends GT6XFeature {
 	@Override
 	public String name() {
 		return FEATURE_NAME;
+	}
+
+	/** GT6 creates its molten fluids during its own preInit using the melting points at that time. MTx must not be used yet! */
+	@Override
+	public void beforeGt6PreInit() {
+		changeIronAlloys();
 	}
 
 	@Override
@@ -104,7 +117,7 @@ public class Metallurgy extends GT6XFeature {
 				.setMaterialStats(-1, U)
 				.forceItemGeneration(MT.Fe2O3, MT.OREMATS.Magnetite, MTx.Ironsand, MT.OREMATS.BasalticMineralSand, MT.OREMATS.GraniticMineralSand, MTx.FeO,
 					MT.OREMATS.Garnierite, MT.OREMATS.Cassiterite, MT.OREMATS.Chromite, MT.OREMATS.Malachite, MTx.PbO, MTx.ZnO, MT.MnO2, MTx.MnO, MTx.Co3O4, MTx.CoO, MTx.Sb2O3,
-					MTx.SiliceousHematite, MTx.SiliceousMagnetite, MTx.SiliceousWuestite, MTx.Bixbyite)
+					MTx.SiliceousHematite, MTx.SiliceousMagnetite, MTx.SiliceousWuestite, MTx.Bixbyite, MT.OREMATS.Ferrovanadium)
 				.add(TOOLTIP_MATERIAL, UNIFICATABLE);
 		PrefixItem item = new PrefixItem(MOD_ID, MD.GT.mID, "gt6x.meta.sinter" , sinter); if (COMPAT_FR != null) COMPAT_FR.addToBackpacks("miner", ST.make(item, 1, W));
 
@@ -129,6 +142,7 @@ public class Metallurgy extends GT6XFeature {
 
 	/** number of oxygen atoms in one formula unit of the material */
 	private static long oxygenCount(OreDictMaterial mat) {
+		if (mat == MT.OREMATS.Ferrovanadium) return 4; // a mixture of Fe3O4 and a bit of V2O5 (4.1 O per 7 U)
 		return mat.mComponents.getUndividedComponents().stream().filter(x -> x.mMaterial.mID == MT.O.mID).findAny().get().mAmount / U;
 	}
 
@@ -141,6 +155,19 @@ public class Metallurgy extends GT6XFeature {
 		};
 	}
 
+	/** The compositions are set here too, because that resets the melting point */
+	private void changeIronAlloys() {
+		final long feBoilingPoint = MT.Fe.mBoilingPoint;
+		MT.PigIron.uumMcfg(5, MT.Fe, 5*U, MT.C, U).heat(1445, feBoilingPoint).remove(TD.ItemGenerator.MOLTEN); // MTx adds the molten fluid with a different temperature
+		MT.IronCast.setMcfg(8, MT.Fe, 8*U, MT.C, U).heat(1260+C, feBoilingPoint);
+		MT.WroughtIron.heat(MT.Fe.mMeltingPoint, feBoilingPoint);
+		MT.Steel.uumMcfg(100, MT.Fe, 100*U, MT.C, U).heat(1780, feBoilingPoint);
+		ANY.Steel.heat(MT.Steel);
+		MT.DamascusSteel.uumMcfg(100, MT.Fe, 100*U, MT.C, U).heat(MT.Steel);
+		MT.StainlessSteel.heat(1800, feBoilingPoint);
+		MT.HSLA.uumMcfg(0, MT.Fe, 96*U, MT.C, U, MT.Mn, 2*U, MT.Si, U, MT.V, U).hide(false);
+	}
+
 	private void changeMaterialProperties() {
 		for (OreDictMaterial mat : new OreDictMaterial[]{ MT.PigIron, MT.OREMATS.Cassiterite, MT.OREMATS.Garnierite, MT.OREMATS.Cobaltite, MT.OREMATS.Barite, MT.OREMATS.Celestine, MT.MnO2 }) {
 			mat.setSmelting(mat, U);
@@ -151,7 +178,7 @@ public class Metallurgy extends GT6XFeature {
 		for (OreDictMaterial removeElectro : new OreDictMaterial[] { MT.Olivine, MT.OREMATS.Garnierite, MT.OREMATS.Smithsonite, MT.OREMATS.Cassiterite, MT.OREMATS.Wollastonite, MT.Phosphorite, MT.Apatite, MT.OREMATS.Sperrylite, MT.OREMATS.Malachite, MT.Azurite, MT.OREMATS.Barite, MT.OREMATS.Celestine, MT.OREMATS.Pollucite, MT.OREMATS.Lepidolite }) {
 			removeElectro.remove(TD.Processing.ELECTROLYSER);
 		}
-		for (OreDictMaterial removeCent : new OreDictMaterial[] { MT.Phosphorus, MT.PhosphorusBlue, MT.PhosphorusWhite, MT.PhosphorusRed }) {
+		for (OreDictMaterial removeCent : new OreDictMaterial[] { MT.Phosphorus, MT.PhosphorusBlue, MT.PhosphorusWhite, MT.PhosphorusRed, MT.OREMATS.Ferrovanadium, MT.VanadiumSteel, MT.HSLA }) {
 			removeCent.remove(TD.Processing.CENTRIFUGE);
 		}
 
@@ -160,10 +187,19 @@ public class Metallurgy extends GT6XFeature {
 
 		MT.OREMATS.BasalticMineralSand.setMcfg(0, MT.OREMATS.Magnetite, 7*U, MT.STONES.Basalt      , 3*U);
 		MT.OREMATS.GraniticMineralSand.setMcfg(0, MT.OREMATS.Magnetite, 7*U, MT.STONES.GraniteBlack, 3*U);
+		MT.OREMATS.Ferrovanadium.setMcfg(0, MT.OREMATS.Magnetite, 7*10*U, MT.V2O5, 7*U);
+
+		if (galvanizedSteelNeedsHSLA())
+			MT.SteelGalvanized.setMcfg(9, MT.HSLA, 9*U, MT.Zn, U).heat(MT.HSLA).setSmelting(MT.HSLA, U).setForging(MT.HSLA, U);
 
 		// to prevent smelting As in a smelter to liquid (it should sublime)
 		MT.As.put(BLACKLISTED_SMELTER);
 		MT.OREMATS.Realgar.put(BLACKLISTED_SMELTER);
+	}
+
+	/** Without electricity, HSLA needs V2O5 from the vanadium chemistry in RefractoryMetals, and Crucibles to reduce it in. */
+	private static boolean galvanizedSteelNeedsHSLA() {
+		return Gt6xMod.isEnabled(RefractoryMetals.class) && Gt6xMod.isEnabled(Crucibles.class);
 	}
 
 	private boolean containsSulfur(OreDictMaterial mat) {
@@ -320,6 +356,20 @@ public class Metallurgy extends GT6XFeature {
 		MT.ElectricalSteel.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MT.MeteoricSteel, 5*U), OM.stack(MT.Si   , U)));
 		MT.ElectricalSteel.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MT.MeteoricSteel, 2*U), OM.stack(MTx.Fe3Si, 4*U)));
 
+		// Vanadium steels from ferrovanadium (FeV)
+		for (OreDictMaterial steel : new OreDictMaterial[] {MT.Steel, MT.MeteoricSteel}) {
+			MT.VanadiumSteel.addAlloyingRecipe(new OreDictConfigurationComponent(5, OM.stack(steel, 3*U), OM.stack(MTx.FeV, 2*U)));
+		}
+		// and back to FeV by adding more vanadium: Fe4V + 3 V -> 4 FeV
+		MTx.FeV.addAlloyingRecipe(new OreDictConfigurationComponent(8, OM.stack(MT.VanadiumSteel, 5*U), OM.stack(MT.V, 3*U)));
+		MT.HSSG.addAlloyingRecipe(new OreDictConfigurationComponent(9, OM.stack(MT.TungstenSteel, 3*U), OM.stack(MT.W, U), OM.stack(MT.Cr, U), OM.stack(MT.Mo, 2*U), OM.stack(MTx.FeV, 2*U)));
+
+		// HSLA: Fe96Mn2SiV, ignoring the carbon content. Steel, Si source and V source may alloy with each other first (into Electrical Steel or Vanadiumsteel), the ratios remain correct in that case.
+		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 90*U), OM.stack(MTx.Fe3Si         , 4*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MTx.FeV         , 2*U)));
+		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 87*U), OM.stack(MTx.Fe3Si         , 4*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MT.VanadiumSteel, 5*U)));
+		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 88*U), OM.stack(MT.ElectricalSteel, 6*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MTx.FeV         , 2*U)));
+		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 85*U), OM.stack(MT.ElectricalSteel, 6*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MT.VanadiumSteel, 5*U)));
+
 		// Other alloys
 		MT.YttriumBariumCuprate.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MTx.Y2O3, U), OM.stack(MTx.BaO, 2*U), OM.stack(MTx.CuO, 3*U)));
 
@@ -376,6 +426,7 @@ public class Metallurgy extends GT6XFeature {
 		OreDictMaterialStack[][] smeltOxides = new OreDictMaterialStack[][] {
 				{new OreDictMaterialStack(MT.Fe2O3, 5), new OreDictMaterialStack(MT.PigIron, 2)},
 				{new OreDictMaterialStack(MT.OREMATS.Magnetite, 7), new OreDictMaterialStack(MT.PigIron, 3)},
+				{new OreDictMaterialStack(MT.OREMATS.Ferrovanadium, 7), new OreDictMaterialStack(MTx.VPigIron, 3)},
 				{new OreDictMaterialStack(MTx.FeO, 2), new OreDictMaterialStack(MT.PigIron, 1)},
 				{new OreDictMaterialStack(MT.OREMATS.Chromite, 7), new OreDictMaterialStack(MTx.FeCr2, 3)},
 				{new OreDictMaterialStack(MT.OREMATS.Garnierite, 1), new OreDictMaterialStack(MT.Ni, 1)},
@@ -478,8 +529,8 @@ public class Metallurgy extends GT6XFeature {
 
 		// Separation of mineral sands. The sifter is only half as efficient
 		for (OreDictMaterial[] mineralSand : mineralSands()) {
-			RM.MagneticSeparator.addRecipe1(true, 16, 32, new long[]{10000, 10000, 1000, 2500, 1000}, dust.mat(mineralSand[0], 10), dust.mat(MT.OREMATS.Magnetite, 7), dust.mat(mineralSand[1], 3), nugget.mat(MT.Au, 1), dustTiny.mat(MT.V2O5, 1), dustTiny.mat(MT.TiO2, 1));
-			RM.Sifting          .addRecipe1(true, 16, 64, new long[]{10000, 10000, 1000, 2500, 1000}, dust.mat(mineralSand[0], 20), dust.mat(MT.OREMATS.Magnetite, 7), dust.mat(mineralSand[1], 13), nugget.mat(MT.Au, 1), dustTiny.mat(MT.V2O5, 1), dustTiny.mat(MT.TiO2, 1));
+			RM.MagneticSeparator.addRecipe1(true, 16, 32, new long[]{10000, 10000, 1000, 2500, 1000}, dust.mat(mineralSand[0], 10), dust.mat(MT.OREMATS.Magnetite, 7), dust.mat(mineralSand[1], 3), nugget.mat(MT.Au, 1), dustTiny.mat(MT.OREMATS.Ferrovanadium, 1), dustTiny.mat(MT.TiO2, 1));
+			RM.Sifting          .addRecipe1(true, 16, 64, new long[]{10000, 10000, 1000, 2500, 1000}, dust.mat(mineralSand[0], 20), dust.mat(MT.OREMATS.Magnetite, 7), dust.mat(mineralSand[1], 13), nugget.mat(MT.Au, 1), dustTiny.mat(MT.OREMATS.Ferrovanadium, 1), dustTiny.mat(MT.TiO2, 1));
 		}
 
 		// Wrought Iron
@@ -771,6 +822,13 @@ public class Metallurgy extends GT6XFeature {
 			RMx.BOF.addRecipe(0, 5, Code.concatArrays(OMx.stacks(OM.stack(MTx.MeteoricCementite, 10*U), OM.stack(MTx.HBI, 15*U), OM.stack(MT.O, 6*U)), OMx.mul(2, flux)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 24*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 5*2*U+8*2*U5));
 		}
 
+		// Vanadium slag route: 2 (Fe5C)6V2 + 19 O -> 58 Fe (steel) + 2 FeV2O4 + 11 CO (the remaining C stays in the steel)
+		RMx.Bessemer.addRecipe(0, 15, OMx.stacks(OM.stack(MTx.VPigIron, 64*U), OM.stack(MT.Air, 42*U)), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 45*U), OM.stack(MTx.Coulsonite, 14*U)); // like for pig iron, 1/4 of the Fe is lost
+		RMx.BOF.addRecipe(0, 14, OMx.stacks(MTx.VPigIron, 64*U, MT.O, 19*U), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 58*U), OM.stack(MTx.Coulsonite, 14*U), OM.stack(MT.CO, 11*2*U));
+
+		// Silicothermic reduction to FeV: 2 V2O5 + 5 Fe3Si + 5 CaO -> 4 FeV + 11 Fe + 5 CaSiO3
+		RMx.Thermite.addRecipe(0, OMx.stacks(MT.V2O5, 14*U, MTx.Fe3Si, 20*U, MTx.CaO, 10*U), 1650+C, OM.stack(MTx.FeV, 8*U), OM.stack(MT.Fe, 11*U), OM.stack(MTx.Slag, 25*U));
+
 		// Converter slag reprocessing
 		RM.MagneticSeparator.addRecipe1(true, 512, 128, new long[]{500, 1000, 2500, 5000, 400, 400}, dust.mat(MTx.ConverterSlag, 1), dustSmall.mat(MTx.CaO, 4), dustSmall.mat(MTx.MgO, 4), dustSmall.mat(MT.OREMATS.Wollastonite, 4), dustSmall.mat(MTx.FeO, 4), dustSmall.mat(MT.Phosphorus, 4), dustSmall.mat(MTx.MnO, 4));
 		RM.MagneticSeparator.addRecipe1(true, 512, 128, new long[]{100, 1000, 6250, 2500, 75 , 75 }, dust.mat(MTx.DRISlag      , 1), dustSmall.mat(MTx.CaO, 4), dustSmall.mat(MTx.MgO, 4), dustSmall.mat(MT.OREMATS.Wollastonite, 4), dustSmall.mat(MTx.FeO, 4), dustSmall.mat(MT.Phosphorus, 4), dustSmall.mat(MTx.MnO, 4));
@@ -795,15 +853,14 @@ public class Metallurgy extends GT6XFeature {
 		RMx.EAF.addRecipe(0, OMx.stacks(MTx.P2O5, 7*U, MT.C, 5*U), 1850, OM.stack(MTx.P_CO_Gas, 12*U));
 
 		// HSS-T1
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron, 16*U, MT.Steel, 60*U, MT.W            , 6 *U, MT .Cr   , 4*U, MT.VanadiumSteel, 5*U), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 91*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron, 16*U, MT.Steel, 58*U, MT.W            , 6 *U, MTx.FeCr2, 6*U, MT.VanadiumSteel, 5*U), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 91*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron, 16*U, MT.Steel, 54*U, MT.TungstenSteel, 12*U, MT .Cr   , 4*U, MT.VanadiumSteel, 5*U), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 91*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron, 16*U, MT.Steel, 52*U, MT.TungstenSteel, 12*U, MTx.FeCr2, 6*U, MT.VanadiumSteel, 5*U), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 91*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron  , 15*U, MT.Steel, 55*U, MT.TungstenSteel, 12*U, MTx.FeCr2, 6*U, MTx.FeV         , 2*U), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 90*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron  , 15*U, MT.Steel, 52*U, MT.TungstenSteel, 12*U, MTx.FeCr2, 6*U, MT.VanadiumSteel, 5*U), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 90*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.VPigIron, 16*U, MT.Steel, 56*U, MT.TungstenSteel, 12*U, MTx.FeCr2, 6*U                       ), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 90*U));
 		// HSS-M2
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron, 8 *U, MT.Steel, 28*U, MT.W            , U  , MT .Cr   , 2*U, MT.VanadiumSteel, 5*U, MT.Mo, U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 45*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron, 8 *U, MT.Steel, 27*U, MT.W            , U  , MTx.FeCr2, 3*U, MT.VanadiumSteel, 5*U, MT.Mo, U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 45*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron, 8 *U, MT.Steel, 27*U, MT.TungstenSteel, 2*U, MT .Cr   , 2*U, MT.VanadiumSteel, 5*U, MT.Mo, U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 45*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron, 8 *U, MT.Steel, 26*U, MT.TungstenSteel, 2*U, MTx.FeCr2, 3*U, MT.VanadiumSteel, 5*U, MT.Mo, U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 45*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron  , 8 *U, MT.Steel, 29*U, MT.TungstenSteel, 2*U, MTx.FeCr2, 3*U, MTx.FeV         , 2*U, MT.Mo,   U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 45*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron  , 8 *U, MT.Steel, 26*U, MT.TungstenSteel, 2*U, MTx.FeCr2, 3*U, MT.VanadiumSteel, 5*U, MT.Mo,   U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 45*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.VPigIron, 8 *U, MT.Steel, 30*U, MT.TungstenSteel, 2*U, MTx.FeCr2, 3*U, MTx.FeV         ,   U, MT.Mo,   U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 45*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.VPigIron, 16*U, MT.Steel, 57*U, MT.TungstenSteel, 4*U, MTx.FeCr2, 6*U, MT.VanadiumSteel, 5*U, MT.Mo, 2*U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 90*U));
 		// TMS-196
 		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 42*U, MT.Cr      , 4 *U, MT.Al, 8*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT .Mo       , U  , MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
 		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 26*U, MT.Nichrome, 20*U, MT.Al, 8*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT .Mo       , U  , MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
@@ -1079,7 +1136,53 @@ public class Metallurgy extends GT6XFeature {
 		}
 	}
 
+	/**
+	 * Removes all material handlers that have the material as output (or input), and disables the recipes they already added.
+	 * @return the prefix condition of the removed handlers, or null if there were none
+	 */
+	private static ICondition<?> removeMaterialHandlers(Recipe.RecipeMap map, OreDictMaterial mat, boolean asOutput) {
+		ICondition<?> condition = null;
+		Iterator<IRecipeMapHandler> it = map.mRecipeMapHandlers.iterator();
+		while (it.hasNext()) {
+			IRecipeMapHandler handler = it.next();
+			if (!(handler instanceof RecipeMapHandlerMaterial)) continue;
+			if (UT.Reflection.getFieldContent(handler, asOutput ? "mOutputMaterial" : "mInputMaterial") == mat) {
+				condition = (ICondition<?>) UT.Reflection.getFieldContent(handler, "mCondition");
+				it.remove();
+			}
+		}
+		// handlers add their recipes on demand, so some may exist already
+		for (Recipe r : map.mRecipeList) {
+			ItemStack[] stacks = asOutput ? r.mOutputs : r.mInputs;
+			OreDictItemData data = stacks.length > 0 ? OM.anydata(stacks[0]) : null;
+			if (data != null && data.mMaterial != null && data.mMaterial.mMaterial == mat) r.mEnabled = false;
+		}
+		if (condition == null) Log.LOG.warn("Failed to find the {} recipe handlers in {}", mat.mNameInternal, map.mNameInternal);
+		return condition;
+	}
+
+	/** Magnetic steel is made from and turned back into electrical steel instead of regular steel */
+	private void changeMagneticSteelRecipes() {
+		ICondition<?> polarizer  = removeMaterialHandlers(RM.Polarizer , MT.SteelMagnetic, true);
+		ICondition<?> generifier = removeMaterialHandlers(RM.Generifier, MT.SteelMagnetic, false);
+		ICondition<?> condition = generifier != null ? generifier : polarizer;
+		if (condition == null) return;
+		RM.Polarizer .add(new RecipeMapHandlerMaterial(MT.ElectricalSteel, NF, 16, 144, NF, MT.SteelMagnetic  , NI, true, condition));
+		RM.Generifier.add(new RecipeMapHandlerMaterial(MT.SteelMagnetic  , NF, 0 , 1  , NF, MT.ElectricalSteel, NI, true, condition));
+	}
+
+	/** Galvanized steel is made from HSLA instead of any regular steel */
+	private void changeGalvanizedSteelRecipes() {
+		if (!galvanizedSteelNeedsHSLA()) return;
+		ICondition<?> condition = removeMaterialHandlers(RM.Bath, MT.SteelGalvanized, true);
+		if (condition == null) return;
+		RM.Bath.add(new RecipeMapHandlerMaterial(MT.HSLA, MT.Zn.liquid(U9, true), 0, 144, NF, MT.SteelGalvanized, NI, true, condition));
+	}
+
 	private void changeRecipes() {
+		changeMagneticSteelRecipes();
+		changeGalvanizedSteelRecipes();
+
 		for (Recipe r : RM.Mixer.mRecipeList) {
 			if (r.mFluidOutputs.length >= 1 && (
 					r.mFluidOutputs[0].getFluid().getName().equals("molten.stainlesssteel") ||
@@ -1206,9 +1309,10 @@ public class Metallurgy extends GT6XFeature {
 			}
 		}
 
-		new WorldgenOresLarge("ore.large.siderite"     , true, true, 30,  60,  30, 5, 16, MT.MgCO3                        , MT.OREMATS.Smithsonite         , MTx.MnCO3                      , MTx.FeCO3             , ORE_OVERWORLD, ORE_A97, ORE_ENVM, ORE_CW2_AquaCavern, ORE_CW2_Caveland, ORE_CW2_Cavenia, ORE_CW2_Cavern, ORE_CW2_Caveworld, ORE_EREBUS, ORE_ATUM, ORE_BETWEENLANDS, ORE_MARS, ORE_PLANETS);
-		new WorldgenOresLarge("ore.large.galena2"      , true, true, 30,  60,  40, 5, 16, MT.OREMATS.Galena               , MT.OREMATS.Galena              , MT.Ag                          , MT.OREMATS.Galena     , ORE_OVERWORLD, ORE_A97, ORE_ENVM, ORE_CW2_AquaCavern, ORE_CW2_Caveland, ORE_CW2_Cavenia, ORE_CW2_Cavern, ORE_CW2_Caveworld, ORE_EREBUS, ORE_ATUM, ORE_BETWEENLANDS, ORE_MARS, ORE_PLANETS);
-		new WorldgenOresLarge("ore.large.nickel2"      , true, true, 10,  40,  40, 3, 16, MT.OREMATS.Garnierite           , MT.OREMATS.Garnierite          , MT.OREMATS.Cobaltite           , MT.OREMATS.Pentlandite, ORE_OVERWORLD, ORE_A97, ORE_ENVM, ORE_CW2_AquaCavern, ORE_CW2_Caveland, ORE_CW2_Cavenia, ORE_CW2_Cavern, ORE_CW2_Caveworld, ORE_EREBUS, ORE_ATUM, ORE_BETWEENLANDS, ORE_MARS);
-		new WorldgenOresLarge("ore.large.graphite2"    , true, true, 50,  80,  80, 6, 32, MT.Coal                         , MT.Coal                        , MT.Graphite                    , MT.Graphite           , ORE_OVERWORLD, ORE_A97, ORE_ENVM, ORE_CW2_AquaCavern, ORE_CW2_Caveland, ORE_CW2_Cavenia, ORE_CW2_Cavern, ORE_CW2_Caveworld, ORE_EREBUS, ORE_ATUM);
+		new WorldgenOresLarge("ore.large.siderite"     , true, true, 30, 60, 30, 5, 16, MT.MgCO3                        , MT.OREMATS.Smithsonite         , MTx.MnCO3                      , MTx.FeCO3             , ORE_OVERWORLD, ORE_A97, ORE_ENVM, ORE_CW2_AquaCavern, ORE_CW2_Caveland, ORE_CW2_Cavenia, ORE_CW2_Cavern, ORE_CW2_Caveworld, ORE_EREBUS, ORE_ATUM, ORE_BETWEENLANDS, ORE_MARS, ORE_PLANETS);
+		new WorldgenOresLarge("ore.large.galena2"      , true, true, 30, 60, 40, 5, 16, MT.OREMATS.Galena               , MT.OREMATS.Galena              , MT.Ag                          , MT.OREMATS.Galena     , ORE_OVERWORLD, ORE_A97, ORE_ENVM, ORE_CW2_AquaCavern, ORE_CW2_Caveland, ORE_CW2_Cavenia, ORE_CW2_Cavern, ORE_CW2_Caveworld, ORE_EREBUS, ORE_ATUM, ORE_BETWEENLANDS, ORE_MARS, ORE_PLANETS);
+		new WorldgenOresLarge("ore.large.nickel2"      , true, true, 10, 40, 40, 3, 16, MT.OREMATS.Garnierite           , MT.OREMATS.Garnierite          , MT.OREMATS.Cobaltite           , MT.OREMATS.Pentlandite, ORE_OVERWORLD, ORE_A97, ORE_ENVM, ORE_CW2_AquaCavern, ORE_CW2_Caveland, ORE_CW2_Cavenia, ORE_CW2_Cavern, ORE_CW2_Caveworld, ORE_EREBUS, ORE_ATUM, ORE_BETWEENLANDS, ORE_MARS);
+		new WorldgenOresLarge("ore.large.magnetite"    , true, true, 10, 40, 40, 4, 16, MT.OREMATS.Magnetite            , MT.OREMATS.Magnetite           , MT.OREMATS.Ferrovanadium       , MT.OREMATS.Ilmenite   , ORE_OVERWORLD, ORE_A97, ORE_ENVM, ORE_CW2_AquaCavern, ORE_CW2_Caveland, ORE_CW2_Cavenia, ORE_CW2_Cavern, ORE_CW2_Caveworld, ORE_EREBUS, ORE_ATUM, ORE_BETWEENLANDS, ORE_MARS);
+		new WorldgenOresLarge("ore.large.graphite2"    , true, true, 50, 80, 80, 6, 32, MT.Coal                         , MT.Coal                        , MT.Graphite                    , MT.Graphite           , ORE_OVERWORLD, ORE_A97, ORE_ENVM, ORE_CW2_AquaCavern, ORE_CW2_Caveland, ORE_CW2_Cavenia, ORE_CW2_Cavern, ORE_CW2_Caveworld, ORE_EREBUS, ORE_ATUM);
 	}
 }

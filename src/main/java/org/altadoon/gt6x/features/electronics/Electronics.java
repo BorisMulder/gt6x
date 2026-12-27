@@ -41,14 +41,13 @@ import static org.altadoon.gt6x.features.electronics.MultiItemsPhotolithography.
 public class Electronics extends GT6XFeature {
 	public static final String FEATURE_NAME = "Electronics";
 
-	private static final OreDictMaterial[] PolyGemMaterials = { MT.Si, MTx.PDopedSi, MTx.NDopedSi, MT.Ge, MTx.PDopedGe, MTx.NDopedGe, MTx.SiGe, MTx.PDopedSiGe, MTx.NDopedSiGe, MTx.GaAs, MTx.PDopedGaAs, MTx.NDopedGaAs };
+	private static OreDictMaterial[] PolyGemMaterials; // set after GT6 preInit, because MTx must not be loaded before that
 	public static OreDictPrefix polyGem = OreDictPrefix.createPrefix("polyGem")
 			.setCategoryName("polyGems")
 			.setLocalItemName("Polycrystalline ", "")
 			.setMaterialStats(U)
 			.add(TD.Prefix.RECYCLABLE, TD.Prefix.TOOLTIP_MATERIAL, TD.Prefix.UNIFICATABLE)
-			.setCondition(ICondition.FALSE)
-			.forceItemGeneration(PolyGemMaterials);
+			.setCondition(ICondition.FALSE);
 
 	@Override
 	public String name() {
@@ -65,6 +64,8 @@ public class Electronics extends GT6XFeature {
 
 	@Override
 	public void afterGt6PreInit() {
+		PolyGemMaterials = new OreDictMaterial[] { MT.Si, MTx.PDopedSi, MTx.NDopedSi, MT.Ge, MTx.PDopedGe, MTx.NDopedGe, MTx.SiGe, MTx.PDopedSiGe, MTx.NDopedSiGe, MTx.GaAs, MTx.PDopedGaAs, MTx.NDopedGaAs };
+		polyGem.forceItemGeneration(PolyGemMaterials);
 		addOredictReRegistrations();
 	}
 
