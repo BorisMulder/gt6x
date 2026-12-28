@@ -20,6 +20,7 @@ import java.util.Set;
 import static gregapi.data.CS.*;
 import static gregapi.data.TD.Atomic.*;
 import static gregapi.data.TD.Compounds.ALLOY;
+import static gregapi.data.TD.Compounds.COATED;
 import static gregapi.data.TD.Compounds.DECOMPOSABLE;
 import static gregapi.data.TD.ItemGenerator.*;
 import static gregapi.data.TD.Processing.*;
@@ -87,7 +88,7 @@ public class MTx {
 
 		MT.OREMATS.Wollastonite.setMcfg(0, MT.Quicklime, 2*U, MT.SiO2, 3*U).tooltip("CaSiO" + NUM_SUB[3]);
 		MT.PigIron.qual(3, 4.0, 128, 2).setAllToTheOutputOf(MT.PigIron);
-		MT.ElectricalSteel.setMcfg(6, MT.Steel, 5*U, MT.Si, U).tooltip("Fe" + NUM_SUB[5] + "Si"); // alloying recipes in Metallurgy
+		MT.ElectricalSteel.setMcfg(16, MT.Steel, 15*U, MT.Si, U).tooltip("Fe" + NUM_SUB[15] + "Si"); // 3.2 wt% Si, alloying recipes in Metallurgy
 		addMolten(MT.PigIron, C+1510);
 		MT.IronCast.qual(3, 5.0, 256, 2).setAllToTheOutputOf(MT.IronCast).hide(false).add(DUSTS, PIPES);
 		MT.Fe.mReRegistrations.remove(MT.IronCast); MT.IronCast.mToThis.remove(MT.Fe);
@@ -155,6 +156,10 @@ public class MTx {
 		MT.OREMATS.Wolframite.setLocal("Magnesium Tungstate").addSourceOf(MT.Mg);
 		MT.OREMATS.Tungstate.setLocal("Lithium Tungstate");
 		MT.OREMATS.Huebnerite.setLocal("Hübnerite");
+		// By default these are averaged from the elements including O, which is far too low
+		for (OreDictMaterial tungstate : new OreDictMaterial[] {MT.OREMATS.Scheelite, MT.OREMATS.Wolframite, MT.OREMATS.Ferberite, MT.OREMATS.Huebnerite, MT.OREMATS.Tungstate, MT.OREMATS.Stolzite, MT.OREMATS.Russellite, MT.OREMATS.Pinalite}) {
+			tungstate.heat(MT.WO3);
+		}
 		MT.OREMATS.Bastnasite.setLocal("Bastnäsite");
 		MT.Glyceryl.setLocal("Nitroglycerin");
 		MT.HCl.setLocal("Hydrogen Chloride");
@@ -674,6 +679,7 @@ public class MTx {
 			.heat(774,1220),
 	Wolframite = oredustdcmp(16080, "TrueWolframite", SET_METALLIC, 100, 100, 120, 255)
 			.uumMcfg(0, MT.OREMATS.Ferberite, U, MT.OREMATS.Huebnerite, U)
+			.heat(MT.WO3)
 			.tooltip("(Fe, Mn)WO"+ NUM_SUB[4])
 			.setLocal("Wolframite")
 			.addSourceOf(MT.Fe, MT.W, MT.Mn)
@@ -812,14 +818,19 @@ public class MTx {
 			.setMcfg(0, MT.P, U, MT.CO, 5*U) //TODO formula not working
 			.heat(MT.CO),
 			1700),
-	HSST1 = alloymachine(16123, "HSS-T1", SET_METALLIC, 50, 50, 150)
-			.setMcfg(0, MT.Fe, 79*U, MT.C, 4*U, MT.W, 6*U, MT.Cr, 4*U, MT.V, U)
+	// Basic HSS is MT.TungstenSteel, see Metallurgy.changeIronAlloys(). HSS-G, -E and -S are the GT6 materials, their compositions are set below.
+	HSSM = alloymachine(16123, "HSS-M2", SET_METALLIC, 130, 130, 150, UNBURNABLE)
+			.setLocal("HSS-M")
+			.uumMcfg(0, MT.TungstenSteel, 17*U, MT.Mo, U)
 			.heat(2086, MT.Fe.mBoilingPoint)
-			.qual(3, 12.0, 6144, 5),
-	HSSM2 = alloymachine(16124, "HSS-M2", SET_METALLIC, 130, 130, 150)
-			.setMcfg(0, MT.Fe, 80*U, MT.C, 4*U, MT.W, 2*U, MT.Cr, 4*U, MT.V, 2*U, MT.Mo, 2*U)
-			.heat(2075, MT.Fe.mBoilingPoint)
-			.qual(3, 12.0, 7168, 4),
+			.qual(3, 10.0, 6144, 4),
+	// Only exists as plates, which are rolled from HSS-M
+	HSSR = create(16124, "HSS-R", 110, 120, 150, 255, UNBURNABLE)
+			.setTextures(SET_METALLIC)
+			.put(DECOMPOSABLE, ALLOY, MELTING)
+			.setMcfg(0, HSSM, U)
+			.heat(HSSM)
+			.qual(3, 9.0, 7168, 5),
 
 	// Ceramics
 	Cement = dustdcmp(16125, "Cement", SET_STONE, 160, 160, 160, 255)
@@ -2057,16 +2068,27 @@ public class MTx {
 			.uumMcfg(0, MT.Fe, U, MT.V, 2*U, MT.O, 4*U)
 			.put(GEMS, MORTAR, BRITTLE)
 			.heat(1700+C),
-	FeV = alloy(16612, "FerrovanadiumAlloy", SET_METALLIC, 90, 80, 110)
-			.setLocal("Ferrovanadium")
-			.uumAloy(0, MT.Fe, U, MT.V, U)
-			.heat(1750),
-	RoastedVSlag = dustdcmp(16613, "Roasted Vanadium Slag", SET_POWDER, 180, 90, 40, 255)
+	RoastedVSlag = dustdcmp(16612, "Roasted Vanadium Slag", SET_POWDER, 180, 90, 40, 255)
 			.setMcfg(0, NaVO3, 4*5*U, MT.Fe2O3, 5*U)
 			.heat(900+C),
-	NaVO3Solution = registerLiquid(liquid(16614, "Sodium Metavanadate Solution", 255, 200, 120, 255)
-			.uumMcfg(0, NaVO3, 5*U, MT.H2O, 6*U)
-			.heat(MT.H2O)),
+	NaVO3Solution = solution(16613, "Sodium Metavanadate Solution", 255, 200, 120, 255, NaVO3, 6),
+	FeW = alloy(16614, "Ferrotungsten", SET_METALLIC, 80, 80, 100)
+			.uumAloy(0, MT.Fe, U, MT.W, U),
+	// HSLA with more C, V and Cr, turns into HSS by adding FeW
+	CrVSteel = alloymachine(16615, "Chromium-Vanadium Steel", SET_METALLIC, 150, 150, 165, MAGNETIC_PASSIVE, PIPES)
+			.uumMcfg(126, MT.Fe, 115*U, MT.C, 4*U, MT.Cr, 6*U, MT.V, 2*U, MT.Mn, 2*U, MT.Si, U)
+			.heat(1780, MT.Fe.mBoilingPoint)
+			.qual(3, 6.0, 2560, 2),
+	// Only exists as coated tool heads, rods and screws
+	HSSTiN = create(16616, "HSS-TiN", 220, 180, 70, 255, UNBURNABLE)
+			.setTextures(SET_SHINY)
+			.put(DECOMPOSABLE, ALLOY, MELTING, COATED)
+			.setMcfg(0, HSSM, 9*U, MT.Ti, U, MT.N, U)
+			.tooltip("HSS-M + TiN")
+			.heat(HSSM)
+			.qual(3, 14.0, 8192, 4),
+	HSSTHC = alloymachine(16617, "HSS-THC", SET_METALLIC, 60, 110, 70, UNBURNABLE) // composition and melting point are set below, because they depend on HSS-E
+			.qual(3, 16.0, 10240, 4),
 	NULL = null
 	;
 
@@ -2118,7 +2140,7 @@ public class MTx {
 		Zincite.remove(DUSTS); Zincite.remove(PLANTS);
 		Massicot.remove(DUSTS); Massicot.remove(PLANTS);
 
-		for (OreDictMaterial noCentrifuge : new OreDictMaterial[] {FeCr2, Fe3Si, FeMn, SiMn, Mg2Si}) noCentrifuge.remove(CENTRIFUGE);
+		for (OreDictMaterial noCentrifuge : new OreDictMaterial[] {FeCr2, Fe3Si, FeMn, SiMn, Mg2Si, FeW}) noCentrifuge.remove(CENTRIFUGE);
 
 		MT.BlueSapphire  .uumMcfg(6, MT.Al2O3, 5*U, MT.Fe2O3, U);
 		MT.Ruby          .uumMcfg(6, MT.Al2O3, 5*U, Cr2O3, U);
@@ -2187,8 +2209,22 @@ public class MTx {
 		OreDictManager.INSTANCE.addReRegistration("dustSulfurBlack", "dyeMixableBlack");
 		OreDictManager.INSTANCE.addReRegistration("dustSudanI", "dyeMixableOrange");
 
-		HSST1.addEnchantmentForWeapons(Enchantment.sharpness, 4).addEnchantmentForAmmo(Enchantment.sharpness, 4).addEnchantmentForRanged(Enchantment.power, 4);
-		HSSM2.addEnchantmentForWeapons(Enchantment.sharpness, 4).addEnchantmentForAmmo(Enchantment.sharpness, 4).addEnchantmentForRanged(Enchantment.power, 4);
+		for (OreDictMaterial hss : new OreDictMaterial[] {HSSM, HSSR, HSSTiN, HSSTHC}) {
+			hss.addEnchantmentForWeapons(Enchantment.sharpness, 4).addEnchantmentForAmmo(Enchantment.sharpness, 4).addEnchantmentForRanged(Enchantment.power, 4);
+		}
+		// Tool stats enable the generation of plates, sticks and parts
+		for (TagData tag : new TagData[] {STICKS, PARTS}) HSSR.remove(tag);
+		for (TagData tag : new TagData[] {PLATES, PARTS}) HSSTiN.remove(tag);
+		// Setting the composition resets the melting point
+		final long hssMeltingPoint = HSSM.mMeltingPoint, hssBoilingPoint = HSSM.mBoilingPoint;
+		MT.HSSE.uumMcfg(0, HSSM, 17*U, MT.Co, U).heat(hssMeltingPoint, hssBoilingPoint);
+		MT.HSSG.setMcfg(0, HSSM, U).heat(hssMeltingPoint, hssBoilingPoint);
+		MT.HSSS.setMcfg(0, MT.HSSE, 15*U, MT.Osmiridium, U, MT.B, 2*U).heat(hssMeltingPoint, hssBoilingPoint);
+		HSSTHC .setMcfg(0, MT.HSSE, 8*U, MT.Ta4HfC5, U).heat(3000, MT.Fe.mBoilingPoint);
+		// The shaped grades turn back into HSS-M when recycled. Cutting and lathing keep the grade.
+		for (OreDictMaterial shaped : new OreDictMaterial[] {MT.HSSG, HSSR, HSSTiN}) {
+			shaped.setPulver(HSSM, U).setSmelting(HSSM, U).setSolidifying(HSSM, U).setForging(HSSM, U);
+		}
 
 		// GT6 uses "Ferrovanadium" as an alternative OreDict name for Vanadium Magnetite, move it to the actual alloy
 		OreDictMaterial ferrovanadiumAlias = OreDictMaterial.MATERIAL_MAP.get("Ferrovanadium");
@@ -2196,7 +2232,7 @@ public class MTx {
 			MT.OREMATS.Ferrovanadium.mReRegistrations.remove(ferrovanadiumAlias);
 			ferrovanadiumAlias.mToThis.remove(MT.OREMATS.Ferrovanadium);
 		}
-		FeV.addIdenticalNames("Ferrovanadium");
+		MT.VanadiumSteel.addIdenticalNames("Ferrovanadium");
 
 		// Magnetic Steel is polarized Electrical Steel. PARTS is needed to have an unmagnetized version of every magnetic item.
 		MT.ElectricalSteel.put(PARTS);

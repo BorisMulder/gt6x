@@ -93,7 +93,7 @@ public class MTEFusionReactor extends MultiTileEntityFusionReactor {
 	static {
 		LH.add("gt6x.tooltip.multiblock.fusionreactor.2", "Central solenoid: 80 Superconductor Coils (including controller).");
 		LH.add("gt6x.tooltip.multiblock.fusionreactor.3", "In-between: 6 Stainless Steel Walls.");
-		LH.add("gt6x.tooltip.multiblock.fusionreactor.4", "Outer toroid: 288 Tungstensteel Walls, 144 Boronized Tungsten Walls, 288 additional Superconductor Coils.");
+		LH.add("gt6x.tooltip.multiblock.fusionreactor.4", "Outer toroid: 288 High-Speed Steel Walls, 144 Boronized Tungsten Walls, 288 additional Superconductor Coils.");
 		LH.add("gt6x.tooltip.multiblock.fusionreactor.5", "EU input at the electric interfaces");
 		LH.add("gt6x.tooltip.multiblock.fusionreactor.7", "Nitrogen coolant in at the top coil, out at the bottom coil");
 		LH.add("gt6x.tooltip.multiblock.fusionreactor.8", "Other items and fluids in at the top of the walls, out at the bottom of the walls");

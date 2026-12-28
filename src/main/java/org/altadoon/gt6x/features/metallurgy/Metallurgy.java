@@ -2,10 +2,12 @@ package org.altadoon.gt6x.features.metallurgy;
 
 import gregapi.code.ICondition;
 import gregapi.code.ItemStackContainer;
+import gregapi.code.TagData;
 import gregapi.data.*;
 import gregapi.data.CS.BlocksGT;
 import gregapi.data.CS.FluidsGT;
 import gregapi.item.prefixitem.PrefixItem;
+import gregapi.lang.LanguageHandler;
 import gregapi.oredict.*;
 import gregapi.oredict.configurations.IOreDictConfigurationComponent;
 import gregapi.oredict.configurations.OreDictConfigurationComponent;
@@ -13,6 +15,7 @@ import gregapi.recipes.IRecipeMapHandler;
 import gregapi.recipes.Recipe;
 import gregapi.recipes.handlers.RecipeMapHandlerMaterial;
 import gregapi.render.BlockTextureCopied;
+import gregapi.tileentity.connectors.MultiTileEntityPipeFluid;
 import gregapi.tileentity.machines.MultiTileEntityBasicMachine;
 import gregapi.tileentity.multiblocks.MultiTileEntityMultiBlockPart;
 import gregapi.util.CR;
@@ -21,6 +24,7 @@ import gregapi.util.ST;
 import gregapi.util.UT;
 import gregapi.worldgen.WorldgenObject;
 import gregapi.worldgen.WorldgenOresLarge;
+import gregtech.tileentity.tools.MultiTileEntityAnvil;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -31,11 +35,11 @@ import org.altadoon.gt6x.common.items.ILx;
 import org.altadoon.gt6x.common.utils.Code;
 import org.altadoon.gt6x.features.GT6XFeature;
 import org.altadoon.gt6x.features.crucibles.Crucibles;
+import org.altadoon.gt6x.features.electronics.Electronics;
 import org.altadoon.gt6x.features.electronics.MultiItemsElectronics;
 import org.altadoon.gt6x.features.metallurgy.multiblocks.*;
 import org.altadoon.gt6x.features.metallurgy.utils.RecipeMapHandlerPrefixSintering;
 import org.altadoon.gt6x.features.metallurgy.utils.RecyclingProcessingSublimation;
-import org.altadoon.gt6x.features.refractorymetals.RefractoryMetals;
 
 import java.util.*;
 
@@ -107,6 +111,7 @@ public class Metallurgy extends GT6XFeature {
 	@Override
 	public void afterGt6PostInit() {
 		changeRecipes();
+		renameTungstensteel();
 	}
 
 	private void createPrefixes() {
@@ -165,8 +170,21 @@ public class Metallurgy extends GT6XFeature {
 		ANY.Steel.heat(MT.Steel);
 		MT.DamascusSteel.uumMcfg(100, MT.Fe, 100*U, MT.C, U).heat(MT.Steel);
 		MT.StainlessSteel.heat(1800, feBoilingPoint);
-		MT.HSLA.uumMcfg(0, MT.Fe, 96*U, MT.C, U, MT.Mn, 2*U, MT.Si, U, MT.V, U).hide(false)
+		// Vanadiumsteel (Steel4V) turns into the master alloy that vanadium is added to steel with. It is hard, but far too brittle for good tools.
+		MT.VanadiumSteel.uumMcfg(0, MT.Fe, U, MT.V, U).heat(1750, feBoilingPoint).qual(3, 3.0, 64, 1).setLocal("Ferrovanadium");
+		// The C in steels does not add to the amount, so that alloying them does not create or destroy other elements
+		MT.HSLA.uumMcfg(100, MT.Fe, 96*U, MT.C, U, MT.Mn, 2*U, MT.Si, U, MT.V, U).hide(false)
 				.tooltip("Fe" + NUM_SUB[96] + "CMn" + NUM_SUB[2] + "Si(V,Nb,Ti)"); // microalloyed with any one of V, Nb or Ti, see changeAlloySmeltingRecipes()
+
+		// Basic high-speed steel (T1), which the special grades in MTx are based on
+		MT.TungstenSteel.uumMcfg(144, MT.Fe, 124*U, MT.C, 4*U, MT.W, 9*U, MT.Cr, 6*U, MT.V, 2*U, MT.Mn, 2*U, MT.Si, U).heat(2086, feBoilingPoint).qual(3, 10.0, 5120, 3).setLocal("High-Speed Steel");
+		MT.TungstenCarbide.qual(3, 14.0, 5120, 3);
+		MT.HSSE.heat(MT.TungstenSteel).qual(3, 12.0,  6144, 4);
+		MT.HSSS.heat(MT.TungstenSteel).qual(3, 14.0, 12288, 4);
+		// Ground from HSS-M rods, so it only exists as rods, bolts and screws
+		MT.HSSG.heat(MT.TungstenSteel).qual(3, 12.0,  7168, 4);
+		for (TagData tag : TD.ItemGenerator.G_INGOT_MACHINE) if (tag != TD.ItemGenerator.STICKS) MT.HSSG.remove(tag);
+		for (TagData tag : new TagData[] {TD.ItemGenerator.RAILS, TD.Processing.SMITHABLE, TD.Processing.EXTRUDER}) MT.HSSG.remove(tag);
 	}
 
 	private void changeMaterialProperties() {
@@ -175,6 +193,11 @@ public class Metallurgy extends GT6XFeature {
 		}
 
 		MT.PigIron.setPulver(MT.PigIron, U);
+
+		// GT6 gives it sharpness and power
+		MT.VanadiumSteel.mEnchantmentWeapons.clear();
+		MT.VanadiumSteel.mEnchantmentAmmo.clear();
+		MT.VanadiumSteel.mEnchantmentRanged.clear();
 
 		for (OreDictMaterial removeElectro : new OreDictMaterial[] { MT.Olivine, MT.OREMATS.Garnierite, MT.OREMATS.Smithsonite, MT.OREMATS.Cassiterite, MT.OREMATS.Wollastonite, MT.Phosphorite, MT.Apatite, MT.OREMATS.Sperrylite, MT.OREMATS.Malachite, MT.Azurite, MT.OREMATS.Barite, MT.OREMATS.Celestine, MT.OREMATS.Pollucite, MT.OREMATS.Lepidolite }) {
 			removeElectro.remove(TD.Processing.ELECTROLYSER);
@@ -198,9 +221,9 @@ public class Metallurgy extends GT6XFeature {
 		MT.OREMATS.Realgar.put(BLACKLISTED_SMELTER);
 	}
 
-	/** Without electricity, HSLA needs V2O5 from the vanadium chemistry in RefractoryMetals, and Crucibles to reduce it in. */
+	/** Without electricity, HSLA needs FeV made from vanadium slag, and Crucibles to reduce it in. */
 	private static boolean galvanizedSteelNeedsHSLA() {
-		return Gt6xMod.isEnabled(RefractoryMetals.class) && Gt6xMod.isEnabled(Crucibles.class);
+		return Gt6xMod.isEnabled(Crucibles.class);
 	}
 
 	private boolean containsSulfur(OreDictMaterial mat) {
@@ -282,7 +305,7 @@ public class Metallurgy extends GT6XFeature {
 	}
 
 	private void changeAlloySmeltingRecipes() {
-		for (OreDictMaterial mat : new OreDictMaterial[]{ MT.Si, MT.Fe, MT.WroughtIron, MT.Steel, MT.MeteoricSteel, MT.StainlessSteel, MT.TungstenSteel, MT.TungstenCarbide, MT.Ta4HfC5, MT.SiC, MT.Vibramantium, MT.YttriumBariumCuprate }) {
+		for (OreDictMaterial mat : new OreDictMaterial[]{ MT.Si, MT.Fe, MT.WroughtIron, MT.Steel, MT.MeteoricSteel, MT.StainlessSteel, MT.VanadiumSteel, MT.TungstenSteel, MT.HSSG, MT.HSSE, MT.HSSS, MT.TungstenCarbide, MT.Ta4HfC5, MT.SiC, MT.Vibramantium, MT.YttriumBariumCuprate }) {
 			removeAlloySmeltingRecipe(mat);
 		}
 
@@ -345,42 +368,62 @@ public class Metallurgy extends GT6XFeature {
 		MT.Kanthal.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MT.Steel, U), OM.stack(MT.Al, 2*U), OM.stack(MTx.FeCr2, 3*U)));
 		MT.Angmallen.addAlloyingRecipe(new OreDictConfigurationComponent(2, OM.stack(MT.Steel, U), OM.stack(MT.Au, U)));
 
-		// Electrical Steel (Fe5Si) from Si or ferrosilicon. Replaces the GT6 1:1 Steel:Si and MeteoricSteel:Si recipes (added in MT.TECH.init), keeping the crucible alloying tag.
+		// Electrical Steel (Fe15Si) from Si or ferrosilicon. Replaces the GT6 1:1 Steel:Si and MeteoricSteel:Si recipes (added in MT.TECH.init), keeping the crucible alloying tag.
 		for (IOreDictConfigurationComponent comp : MT.ElectricalSteel.mAlloyCreationRecipes) {
 			for (OreDictMaterialStack component : comp.getUndividedComponents()) {
 				component.mMaterial.mAlloyComponentReferences.remove(MT.ElectricalSteel);
 			}
 		}
 		MT.ElectricalSteel.mAlloyCreationRecipes.clear();
-		MT.ElectricalSteel.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MT.Steel, 5*U), OM.stack(MT.Si   , U)));
-		MT.ElectricalSteel.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MT.Steel, 2*U), OM.stack(MTx.Fe3Si, 4*U)));
-		MT.ElectricalSteel.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MT.MeteoricSteel, 5*U), OM.stack(MT.Si   , U)));
-		MT.ElectricalSteel.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MT.MeteoricSteel, 2*U), OM.stack(MTx.Fe3Si, 4*U)));
 
-		// Vanadium steels from ferrovanadium (FeV)
 		for (OreDictMaterial steel : new OreDictMaterial[] {MT.Steel, MT.MeteoricSteel}) {
-			MT.VanadiumSteel.addAlloyingRecipe(new OreDictConfigurationComponent(5, OM.stack(steel, 3*U), OM.stack(MTx.FeV, 2*U)));
+			MT.ElectricalSteel.addAlloyingRecipe(new OreDictConfigurationComponent(16, OM.stack(steel, 15*U), OM.stack(MT.Si   , U)));
+			MT.ElectricalSteel.addAlloyingRecipe(new OreDictConfigurationComponent(4, OM.stack(steel, 3*U), OM.stack(MTx.Fe3Si, U)));
+			// Ferrovanadium from V metal
+			MT.VanadiumSteel.addAlloyingRecipe(new OreDictConfigurationComponent(2, OM.stack(steel, U), OM.stack(MT.V, U)));
 		}
-		// and back to FeV by adding more vanadium: Fe4V + 3 V -> 4 FeV
-		MTx.FeV.addAlloyingRecipe(new OreDictConfigurationComponent(8, OM.stack(MT.VanadiumSteel, 5*U), OM.stack(MT.V, 3*U)));
-		MT.HSSG.addAlloyingRecipe(new OreDictConfigurationComponent(9, OM.stack(MT.TungstenSteel, 3*U), OM.stack(MT.W, U), OM.stack(MT.Cr, U), OM.stack(MT.Mo, 2*U), OM.stack(MTx.FeV, 2*U)));
 
-		// HSLA: Fe96Mn2Si(V,Nb,Ti), ignoring the carbon content. Steel, Si source and V source may alloy with each other first (into Electrical Steel or Vanadiumsteel), the ratios remain correct in that case.
-		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 90*U), OM.stack(MTx.Fe3Si         , 4*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MTx.FeV         , 2*U)));
-		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 87*U), OM.stack(MTx.Fe3Si         , 4*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MT.VanadiumSteel, 5*U)));
-		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 88*U), OM.stack(MT.ElectricalSteel, 6*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MTx.FeV         , 2*U)));
-		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 85*U), OM.stack(MT.ElectricalSteel, 6*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MT.VanadiumSteel, 5*U)));
-		// Nb and Ti metal dissolve directly into the liquid steel. Vanadium metal alloys into Vanadiumsteel first.
+		// back to ferrosilicon by adding Si: Fe15Si + 4 Si -> 5 Fe3Si
+		MTx.Fe3Si.addAlloyingRecipe(new OreDictConfigurationComponent(5, OM.stack(MT.ElectricalSteel, 4*U), OM.stack(MT.Si, U)));
+
+		// HSLA: Fe96Mn2Si(V,Nb,Ti), ignoring the carbon content. Steel and Fe3Si may alloy into Electrical Steel first, the ratios remain correct in that case.
+		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 90*U), OM.stack(MTx.Fe3Si         , 4*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MT.VanadiumSteel, 2*U)));
+		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 78*U), OM.stack(MT.ElectricalSteel, 16*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MT.VanadiumSteel, 2*U)));
+		// Nb and Ti metal dissolve directly into the liquid steel. Vanadium metal alloys into Ferrovanadium first.
 		for (OreDictMaterial microalloy : new OreDictMaterial[] {MT.Nb, MT.Ti}) {
 			MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 91*U), OM.stack(MTx.Fe3Si         , 4*U), OM.stack(MTx.FeMn, 4*U), OM.stack(microalloy, U)));
-			MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 89*U), OM.stack(MT.ElectricalSteel, 6*U), OM.stack(MTx.FeMn, 4*U), OM.stack(microalloy, U)));
+			MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 79*U), OM.stack(MT.ElectricalSteel, 16*U), OM.stack(MTx.FeMn, 4*U), OM.stack(microalloy, U)));
 		}
+
+		// Cr-V Steel: Fe96CMn2SiV + 3 FeCr2 + Fe15C3V + Fe -> Fe115C4Cr6V2Mn2Si. The pig iron adds the carbon, the last Fe is rounded into the HSLA.
+		MTx.CrVSteel.addAlloyingRecipe(new OreDictConfigurationComponent(126, OM.stack(MT.HSLA, 101*U), OM.stack(MTx.FeCr2, 9*U), OM.stack(MTx.VPigIron, 16*U)));
+		// or regular pig iron and another V source, replacing some pig iron by the Fe in the V source
+		MTx.CrVSteel.addAlloyingRecipe(new OreDictConfigurationComponent(126, OM.stack(MT.HSLA, 101*U), OM.stack(MTx.FeCr2, 9*U), OM.stack(MT.PigIron, 14*U), OM.stack(MT.VanadiumSteel, 2*U)));
+		MTx.CrVSteel.addAlloyingRecipe(new OreDictConfigurationComponent(126, OM.stack(MT.HSLA, 101*U), OM.stack(MTx.FeCr2, 9*U), OM.stack(MT.PigIron, 15*U), OM.stack(MT.V            ,   U)));
+		// or directly from steel with all of the V from pig iron, ignoring the surplus of carbon. Steel and Fe3Si may alloy into Electrical Steel first.
+		MTx.CrVSteel.addAlloyingRecipe(new OreDictConfigurationComponent(126, OM.stack(MT.Steel, 77*U), OM.stack(MTx.VPigIron, 32*U), OM.stack(MTx.FeCr2, 9*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MTx.Fe3Si         , 4*U)));
+		MTx.CrVSteel.addAlloyingRecipe(new OreDictConfigurationComponent(126, OM.stack(MT.Steel, 65*U), OM.stack(MTx.VPigIron, 32*U), OM.stack(MTx.FeCr2, 9*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MT.ElectricalSteel, 16*U)));
 
 		// Other alloys
 		MT.YttriumBariumCuprate.addAlloyingRecipe(new OreDictConfigurationComponent(6, OM.stack(MTx.Y2O3, U), OM.stack(MTx.BaO, 2*U), OM.stack(MTx.CuO, 3*U)));
 
 		MTx.BaS.addAlloyingRecipe(new OreDictConfigurationComponent(1, OM.stack(MT.OREMATS.Barite, 3*U), OM.stack(MT.C, U)));
 		MTx.SrS.addAlloyingRecipe(new OreDictConfigurationComponent(1, OM.stack(MT.OREMATS.Celestine, 3*U), OM.stack(MT.C, U)));
+	}
+
+	/** Many GT6 names contain a hardcoded "Tungstensteel" instead of the local name of the material */
+	@SuppressWarnings("unchecked")
+	private void renameTungstensteel() {
+		if (LanguageHandler.sUseFile) return; // names are customised by the user
+		Map<String, String> names = (Map<String, String>) UT.Reflection.getFieldContent(LanguageHandler.class, "BACKUPMAP");
+		if (names == null) {
+			Log.LOG.warn("Failed to rename Tungstensteel");
+			return;
+		}
+		for (Map.Entry<String, String> name : new ArrayList<>(names.entrySet())) {
+			if (name.getValue() != null && name.getValue().contains("Tungstensteel"))
+				LanguageHandler.set(name.getKey(), name.getValue().replace("Tungstensteel", MT.TungstenSteel.getLocal()));
+		}
 	}
 
 	private void changePrefixNames() {
@@ -411,6 +454,12 @@ public class Metallurgy extends GT6XFeature {
 		mat = MT.Steel;          MTEx.gt6xMTEReg.add("Steel-lined MgO-C Wall"                 , "Multiblock Machines", MTEx.IDs.BOFWall      .get(), 17101, MultiTileEntityMultiBlockPart.class, mat.mToolQuality, 64, MTEx.MachineBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS, 12.0F, NBT_RESISTANCE, 12.0F, NBT_TEXTURE, "blastfurnaceparts", NBT_DESIGNS, 3), "hP ", "PF ", "   ", 'P', plate.dat(mat), 'F', MTEx.gt6xMTEReg.getItem(MTEx.IDs.MgOCWall.get()));
 		MTEx.gt6xMTEReg.add("Basic Oxygen Furnace"                   , "Multiblock Machines", MTEx.IDs.BOF          .get(), 17101, MultiTileEntityBOF           .class, mat.mToolQuality, 16, MTEx.MachineBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS, 12.0F, NBT_RESISTANCE, 12.0F,                                   NBT_INPUT,  32, NBT_INPUT_MIN,  1, NBT_INPUT_MAX, 1024 , NBT_ENERGY_ACCEPTED, TD.Energy.HU, NBT_RECIPEMAP, RMx.BOF.fakeRecipes, NBT_INV_SIDE_AUTO_OUT, SIDE_LEFT, NBT_CHEAP_OVERCLOCKING, true, NBT_GASPROOF, true, NBT_ACIDPROOF, true, NBT_TEMPERATURE+".max", MTx.MgOC.mMeltingPoint), "P P", "U U", "hWw", 'P', plate.dat(mat), 'W', MTEx.gt6xMTEReg.getItem(MTEx.IDs.BOFWall.get()), 'U', pipeMedium.dat(mat));
 		mat = MT.StainlessSteel; MTEx.gt6xMTEReg.add("Oxygen Lance"                           , "Multiblock Machines", MTEx.IDs.BOFLance     .get(), 17101, MultiTileEntityMultiBlockPart.class, mat.mToolQuality, 64, MTEx.MachineBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS,  8.0F, NBT_RESISTANCE,  8.0F, NBT_TEXTURE, "blastfurnaceparts", NBT_DESIGNS, 2), " S ", "wP ", " P ", 'P', pipeTiny.dat(mat), 'S', plate.dat(mat));
+
+		// Vanadiumsteel is Ferrovanadium now, which is too brittle for these
+		MultiTileEntityPipeFluid.addFluidPipes(MTEx.IDs.PipesCrVSteel.get(), 26142, 400, true, false, false, false, true, false, true, true, MTEx.gt6xMTEReg, MTEx.MachineBlock, MultiTileEntityPipeFluid.class, MTx.CrVSteel);
+		mat = MTx.CrVSteel;      MTEx.gt6xMTEReg.add(mat.getLocal()+" Anvil"                  , "Misc Tool Blocks"   , MTEx.IDs.AnvilCrVSteel.get(), 32720, MultiTileEntityAnvil         .class, 0                , 16, MTEx.UtilMetalBlock, UT.NBT.make(NBT_MATERIAL, mat, NBT_HARDNESS, 1.0F, NBT_RESISTANCE, 6.0F, NBT_DURABILITY, 70000000L), "III", "hI ", "III", 'I', ingot.dat(mat));
+		MTEx.disableGT6FluidPipes(26740, MT.VanadiumSteel);
+		MTEx.disableGT6MTE((short) 32037);
 
 		// Allow to run BOF recipes in EAF
 		RMx.BOF.fakeRecipes.mRecipeMachineList.addAll(RMx.EAF.fakeRecipes.mRecipeMachineList);
@@ -829,11 +878,18 @@ public class Metallurgy extends GT6XFeature {
 		}
 
 		// Vanadium slag route: 2 (Fe5C)6V2 + 19 O -> 58 Fe (steel) + 2 FeV2O4 + 11 CO (the remaining C stays in the steel)
-		RMx.Bessemer.addRecipe(0, 15, OMx.stacks(OM.stack(MTx.VPigIron, 64*U), OM.stack(MT.Air, 42*U)), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 50*U), OM.stack(MTx.Coulsonite, 14*U)); // like for pig iron, 1/6 of the Fe is lost
-		RMx.BOF.addRecipe(0, 14, OMx.stacks(MTx.VPigIron, 64*U, MT.O, 19*U), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 58*U), OM.stack(MTx.Coulsonite, 14*U), OM.stack(MT.CO, 11*2*U));
+		RMx.Bessemer.addRecipe(0, 15, OMx.stacks(MTx.VPigIron, 64*U, MT.Air, 42*U), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 50*U), OM.stack(MTx.Coulsonite, 14*U)); // like for pig iron, 1/6 of the Fe is lost
+		RMx.BOF     .addRecipe(0, 14, OMx.stacks(MTx.VPigIron, 64*U, MT.O  , 19*U), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 58*U), OM.stack(MTx.Coulsonite, 14*U), OM.stack(MT.CO, 11*2*U));
 
-		// Silicothermic reduction to FeV: 2 V2O5 + 5 Fe3Si + 5 CaO -> 4 FeV + 11 Fe + 5 CaSiO3
-		RMx.Thermite.addRecipe(0, OMx.stacks(MT.V2O5, 14*U, MTx.Fe3Si, 20*U, MTx.CaO, 10*U), 1650+C, OM.stack(MTx.FeV, 8*U), OM.stack(MT.Fe, 11*U), OM.stack(MTx.Slag, 25*U));
+		// Silicothermic reduction to FeV: 2 V2O5 + 5 Fe3Si + 5 CaO -> 4 FeV + 11 Fe (steel) + 5 CaSiO3
+		// Leftover steel in the vessel alloys with the next Fe3Si into Electrical Steel, so that has to work too: 2 V2O5 + 5 Fe15Si + 5 CaO -> 4 FeV + 71 Fe (steel) + 5 CaSiO3
+		RMx.Thermite.addRecipe(0, OMx.stacks(MT.V2O5, 14*U, MTx.Fe3Si         , 20*U, MTx.CaO, 10*U), 1650+C, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 11*U), OM.stack(MTx.Slag, 25*U));
+		RMx.Thermite.addRecipe(0, OMx.stacks(MT.V2O5, 14*U, MT.ElectricalSteel, 80*U, MTx.CaO, 10*U), 1650+C, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 71*U), OM.stack(MTx.Slag, 25*U));
+
+		// Direct alloying with vanadium slag, bypasses V2O5: 2 FeV2O4 + 4 Fe3Si + 4 CaO -> 4 FeV + 10 Fe (steel) + 4 CaSiO3
+		// In a hot converter, the steel and Fe3Si may alloy into Electrical Steel first: 2 FeV2O4 + 4 Fe15Si + 4 CaO -> 4 FeV + 58 Fe (steel) + 4 CaSiO3
+		RMx.Thermite.addRecipe(0, OMx.stacks(MTx.Coulsonite, 14*U, MTx.Fe3Si         , 16*U, MTx.CaO, 8*U), MT.VanadiumSteel.mMeltingPoint, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 10*U), OM.stack(MTx.Slag, 20*U));
+		RMx.Thermite.addRecipe(0, OMx.stacks(MTx.Coulsonite, 14*U, MT.ElectricalSteel, 64*U, MTx.CaO, 8*U), MT.VanadiumSteel.mMeltingPoint, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 58*U), OM.stack(MTx.Slag, 20*U));
 
 		// Converter slag reprocessing
 		RM.MagneticSeparator.addRecipe1(true, 512, 128, new long[]{500, 1000, 2500, 5000, 400, 400}, dust.mat(MTx.ConverterSlag, 1), dustSmall.mat(MTx.CaO, 4), dustSmall.mat(MTx.MgO, 4), dustSmall.mat(MT.OREMATS.Wollastonite, 4), dustSmall.mat(MTx.FeO, 4), dustSmall.mat(MT.Phosphorus, 4), dustSmall.mat(MTx.MnO, 4));
@@ -860,19 +916,35 @@ public class Metallurgy extends GT6XFeature {
 
 		addFerrotungstenRecipes();
 
-		// HSS-T1
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron  , 15*U, MT.Steel, 55*U, MT.TungstenSteel, 12*U, MTx.FeCr2, 6*U, MTx.FeV         , 2*U), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 90*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron  , 15*U, MT.Steel, 52*U, MT.TungstenSteel, 12*U, MTx.FeCr2, 6*U, MT.VanadiumSteel, 5*U), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 90*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MTx.VPigIron, 16*U, MT.Steel, 56*U, MT.TungstenSteel, 12*U, MTx.FeCr2, 6*U                       ), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 90*U));
-		// HSS-M2
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron  , 8 *U, MT.Steel, 29*U, MT.TungstenSteel, 2*U, MTx.FeCr2, 3*U, MTx.FeV         , 2*U, MT.Mo,   U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 45*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron  , 8 *U, MT.Steel, 26*U, MT.TungstenSteel, 2*U, MTx.FeCr2, 3*U, MT.VanadiumSteel, 5*U, MT.Mo,   U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 45*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MTx.VPigIron, 8 *U, MT.Steel, 30*U, MT.TungstenSteel, 2*U, MTx.FeCr2, 3*U, MTx.FeV         ,   U, MT.Mo,   U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 45*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MTx.VPigIron, 16*U, MT.Steel, 57*U, MT.TungstenSteel, 4*U, MTx.FeCr2, 6*U, MT.VanadiumSteel, 5*U, MT.Mo, 2*U), MTx.HSSM2.mMeltingPoint, OM.stack(MTx.HSSM2, 90*U));
+		addHighSpeedSteelRecipes();
+
 		// TMS-196
 		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 42*U, MT.Cr      , 4 *U, MT.Al, 8*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT .Mo       , U  , MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
 		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 26*U, MT.Nichrome, 20*U, MT.Al, 8*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT .Mo       , U  , MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
 		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 29*U, MT.Nichrome, 10*U, MT.Al, 8*U, MT.Co, 3*U, MT.Ru, 2*U, MT.Ta, U, MTx.Hastelloy, 9*U, MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
+	}
+
+	private void addHighSpeedSteelRecipes() {
+		final OreDictMaterial HSS = MT.TungstenSteel;
+
+		// HSS is Cr-V Steel (Fe115C4Cr6V2Mn2Si) + 9 FeW = 18 wt% W. If the Cr-V Steel ingredients are in the EAF instead, they alloy into it first.
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.CrVSteel, 7 *U, MTx.FeW, U), HSS.mMeltingPoint, OM.stack(HSS, 8*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(HSS         , 17*U, MT.Mo  , U), MTx.HSSM.mMeltingPoint, OM.stack(MTx.HSSM, 18*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.HSSM    , 17*U, MT.Co  , U), MT.HSSE.mMeltingPoint, OM.stack(MT.HSSE, 18*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.HSSE     , 8 *U, MT.Ta4HfC5, U), MTx.HSSTHC.mMeltingPoint, OM.stack(MTx.HSSTHC, 9*U));
+
+		// Ground and rolled HSS-M
+		RM.Lathe.addRecipe1(true, 16, 256, stickLong.mat(MTx.HSSM, 1), stick.mat(MT.HSSG, 1), dustSmall.mat(MTx.HSSM, 2));
+		RM.RollingMill.addRecipe1(true, 16, 256, stickLong.mat(MTx.HSSM, 1), plate.mat(MTx.HSSR, 1));
+
+		// Reinforced with superhard (Os,Ir)B2
+		RMx.Sintering.addRecipeX(true, 96, 2048, ST.array(ST.tag(3), dust.mat(MT.HSSE, 15), dust.mat(MT.Osmiridium, 1), dust.mat(MT.B, 2)), ingot.mat(MT.HSSS, 18));
+
+		// Sputtered with TiN. The LV Drill is made of a rod and a screw instead of a tool head.
+		if (Gt6xMod.isEnabled(Electronics.class)) {
+			ICondition<OreDictPrefix> coatable = prefix -> prefix == stick || prefix == screw || (prefix.contains(TOOL_HEAD) && !prefix.contains(NEEDS_SHARPENING));
+			RMx.VacuumChamber.add(new RecipeMapHandlerMaterial(MTx.HSSM, MT.N.gas(U20, true), 64, 256, NF, MTx.HSSTiN, dustTiny.mat(MT.Ti, 1), true, coatable));
+		}
 	}
 
 	private static final OreDictMaterial[] CALCITE_FLUXES = {MT.CaCO3, MT.STONES.Limestone, MT.Chalk};
@@ -965,57 +1037,65 @@ public class Metallurgy extends GT6XFeature {
 		}
 	}
 
-	/** Ferrotungsten is Tungstensteel (FeW) here, because that has the same composition. */
 	private void addFerrotungstenRecipes() {
-		// WO3 boils at 1970 K and the tungstates at even lower temperatures (averaged from their elements), so they have to be reduced below that.
-		final long carbonTemp = 1100+C;
+		// Must stay below 1970 K, where WO3 and the tungstates boil
+		final long reductionTemp = 1650+C;
 
-		// From the elements, replaces the GT6 crucible alloying recipes
+		// From the elements
 		for (OreDictMaterial steel : new OreDictMaterial[] { MT.Steel, MT.MeteoricSteel }) {
 			for (OreDictMaterial tungsten : new OreDictMaterial[] { MT.W, MT.TungstenSintered }) {
-				RMx.EAF.addRecipe(0, OMx.stacks(steel, U, tungsten, U), MT.TungstenSteel.mMeltingPoint, OM.stack(MT.TungstenSteel, 2*U));
+				RMx.EAF.addRecipe(0, OMx.stacks(steel, U, tungsten, U), MTx.FeW.mMeltingPoint, OM.stack(MTx.FeW, 2*U));
 			}
 		}
 
 		// Carbothermic reduction: WO3 + 3 C -> W + 3 CO. The W stays solid in the EAF, unless there is steel to alloy with.
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 4*U, MT.C, 3*U), carbonTemp, OM.stack(MT.W, U), OM.stack(MT.CO, 3*2*U));
-		// Silicothermic reduction: 2 WO3 + 3 Fe3Si + 3 CaO -> 2 FeW + 7 Fe + 3 CaSiO3
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 8*U, MTx.Fe3Si, 12*U, MTx.CaO, 6*U), 1650+C, OM.stack(MT.TungstenSteel, 4*U), OM.stack(MT.Fe, 7*U), OM.stack(MTx.Slag, 15*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 4*U, MT.C, 3*U), reductionTemp, OM.stack(MT.W, U), OM.stack(MT.CO, 3*2*U));
+		// Silicothermic reduction: 2 WO3 + 3 Fe3Si + 3 CaO -> 2 FeW + 7 Fe (steel) + 3 CaSiO3
+		// or with the Electrical Steel that leftover steel forms with Fe3Si: 2 WO3 + 3 Fe15Si + 3 CaO -> 2 FeW + 43 Fe (steel) + 3 CaSiO3
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 8*U, MTx.Fe3Si         , 12*U, MTx.CaO, 6*U), reductionTemp, OM.stack(MTx.FeW, 4*U), OM.stack(MT.Steel,  7*U), OM.stack(MTx.Slag, 15*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 8*U, MT.ElectricalSteel, 48*U, MTx.CaO, 6*U), reductionTemp, OM.stack(MTx.FeW, 4*U), OM.stack(MT.Steel, 43*U), OM.stack(MTx.Slag, 15*U));
 		// Combined reduction without excess Fe: 3 WO3 + Fe3Si + CaO + 7 C -> 3 FeW + CaSiO3 + 7 CO
-		// Must not need a higher temperature than the carbothermic reduction, or that would use up the WO3 and C first.
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 12*U, MTx.Fe3Si, 4*U, MTx.CaO, 2*U, MT.C, 7*U), carbonTemp, OM.stack(MT.TungstenSteel, 6*U), OM.stack(MTx.Slag, 5*U), OM.stack(MT.CO, 7*2*U));
+		// Must not need a higher temperature than the other two, or those would use up the WO3 first. At the same temperature, the recipe with the most ingredients is preferred.
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 12*U, MTx.Fe3Si, 4*U, MTx.CaO, 2*U, MT.C, 7*U), reductionTemp, OM.stack(MTx.FeW, 6*U), OM.stack(MTx.Slag, 5*U), OM.stack(MT.CO, 7*2*U));
+
+		// Carbothermic reduction with sponge iron: 10 WO3 + (8 Pig Iron + Fe2SiO4) + 30 C + CaO -> 10 FeW + CaSiO3 + 32 CO
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 40*U, MTx.SpongeIron, 15*U, MTx.CaO, 2*U, MT.C, 30*U), reductionTemp, OM.stack(MTx.FeW, 20*U), OM.stack(MTx.Slag, 5*U), OM.stack(MT.CO, 32*2*U));
 
 		// Direct smelting of tungstate ores. Like the other ores, they contain 1 SiO2 of gangue per 2 metal atoms, which binds 1 CaO or MnO.
 		// Ferberite has enough Fe by itself: FeWO4 + 4 C + CaO -> FeW + CaSiO3 + 4 CO
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Ferberite, 6*U, MT.C, 4*U, MTx.CaO, 2*U), carbonTemp, OM.stack(MT.TungstenSteel, 2*U), OM.stack(MTx.Slag, 5*U), OM.stack(MT.CO, 4*2*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Ferberite, 6*U, MT.C, 4*U, MTx.CaO, 2*U), reductionTemp, OM.stack(MTx.FeW, 2*U), OM.stack(MTx.Slag, 5*U), OM.stack(MT.CO, 4*2*U));
 
-		// The others need added Fe, as metal or as iron ore. {material, U, Fe atoms}
+		// The others need added Fe, as metal, iron ore or sponge iron. {material, U, Fe atoms, O atoms, SiO2 molecules, C atoms}
+		// Iron ore turns into sponge iron (8 Pig Iron + Fe2SiO4) if it is heated together with C. The C content of its pig iron is rounded from 1.6 to 2.
 		final Object[][] ironSources = {
-				{MT.Steel, 1L, 1L}, {MT.Fe, 1L, 1L}, {MTx.FeO, 4L, 2L}, {MT.Fe2O3, 5L, 2L}, {MT.OREMATS.Magnetite, 14L, 6L}
+				{MT.Steel, 1L, 1L, 0L, 0L, 0L}, {MT.Fe, 1L, 1L, 0L, 0L, 0L},
+				{MTx.FeO, 4L, 2L, 2L, 1L, 0L}, {MT.Fe2O3, 5L, 2L, 3L, 1L, 0L}, {MT.OREMATS.Magnetite, 14L, 6L, 8L, 3L, 0L},
+				{MTx.SpongeIron, 15L, 10L, 2L, 1L, 2L}
 		};
 		for (Object[] source : ironSources) {
 			final OreDictMaterial iron = (OreDictMaterial)source[0];
 			final long amount = (Long)source[1], fe = (Long)source[2];
-			final long O = amount - fe; // each O needs 1 more C
-			final long oreGangue = O > 0 ? fe / 2 : 0; // SiO2 from the iron ore
+			final long O = (Long)source[3]; // each O needs 1 more C
+			final long oreGangue = (Long)source[4]; // SiO2 from the iron ore
+			final long extraC = O - (Long)source[5];
 
 			// Scheelite already contains CaO, so it needs SiO2 as flux instead (minus what the iron ore contains):
 			// CaWO4 + Fe + 3 C + SiO2 -> FeW + CaSiO3 + 3 CO
-			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Scheelite, 6*fe*U, iron, amount*U, MT.C, (3*fe+O)*U, MT.SiO2, 3*(fe-oreGangue)*U), carbonTemp,
-					OM.stack(MT.TungstenSteel, 2*fe*U), OM.stack(MTx.Slag, 5*fe*U), OM.stack(MT.CO, (3*fe+O)*2*U));
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Scheelite, 6*fe*U, iron, amount*U, MT.C, (3*fe+extraC)*U, MT.SiO2, 3*(fe-oreGangue)*U), reductionTemp,
+					OM.stack(MTx.FeW, 2*fe*U), OM.stack(MTx.Slag, 5*fe*U), OM.stack(MT.CO, (3*fe+O)*2*U));
 
 			// Huebnerite, the gangue binds the MnO: MnWO4 + Fe + 3 C (+ SiO2) -> FeW + MnSiO3 + 3 CO. Only the gangue of iron ore needs CaO.
 			if (oreGangue == 0) {
-				RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Huebnerite, 6*fe*U, iron, amount*U, MT.C, 3*fe*U), carbonTemp,
-						OM.stack(MT.TungstenSteel, 2*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MT.CO, 3*fe*2*U));
+				RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Huebnerite, 6*fe*U, iron, amount*U, MT.C, 3*fe*U), reductionTemp,
+						OM.stack(MTx.FeW, 2*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MT.CO, 3*fe*2*U));
 			} else {
-				RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Huebnerite, 6*fe*U, iron, amount*U, MT.C, (3*fe+O)*U, MTx.CaO, 2*oreGangue*U), carbonTemp,
-						OM.stack(MT.TungstenSteel, 2*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MTx.Slag, 5*oreGangue*U), OM.stack(MT.CO, (3*fe+O)*2*U));
+				RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Huebnerite, 6*fe*U, iron, amount*U, MT.C, (3*fe+extraC)*U, MTx.CaO, 2*oreGangue*U), reductionTemp,
+						OM.stack(MTx.FeW, 2*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MTx.Slag, 5*oreGangue*U), OM.stack(MT.CO, (3*fe+O)*2*U));
 			}
 
 			// Wolframite, half Ferberite and half Huebnerite: FeMn(WO4)2 + Fe + 7 C + CaO -> 2 FeW + MnSiO3 + CaSiO3 + 7 CO
-			RMx.EAF.addRecipe(0, OMx.stacks(MTx.Wolframite, 12*fe*U, iron, amount*U, MT.C, (7*fe+O)*U, MTx.CaO, 2*(fe+oreGangue)*U), carbonTemp,
-					OM.stack(MT.TungstenSteel, 4*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MTx.Slag, 5*(fe+oreGangue)*U), OM.stack(MT.CO, (7*fe+O)*2*U));
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.Wolframite, 12*fe*U, iron, amount*U, MT.C, (7*fe+extraC)*U, MTx.CaO, 2*(fe+oreGangue)*U), reductionTemp,
+					OM.stack(MTx.FeW, 4*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MTx.Slag, 5*(fe+oreGangue)*U), OM.stack(MT.CO, (7*fe+O)*2*U));
 		}
 	}
 
@@ -1248,8 +1328,12 @@ public class Metallurgy extends GT6XFeature {
 		for (Recipe r : RM.Mixer.mRecipeList) {
 			if (r.mFluidOutputs.length >= 1 && (
 					r.mFluidOutputs[0].getFluid().getName().equals("molten.stainlesssteel") ||
-							r.mFluidOutputs[0].getFluid().getName().equals("molten.arseniccopper") ||
-							r.mFluidOutputs[0].getFluid().getName().equals("molten.arsenicbronze")
+					r.mFluidOutputs[0].getFluid().getName().equals("molten.tungstensteel") ||
+					r.mFluidOutputs[0].getFluid().getName().equals("molten.hssg") ||
+					r.mFluidOutputs[0].getFluid().getName().equals("molten.hsse") ||
+					r.mFluidOutputs[0].getFluid().getName().equals("molten.hsss") ||
+					r.mFluidOutputs[0].getFluid().getName().equals("molten.arseniccopper") ||
+					r.mFluidOutputs[0].getFluid().getName().equals("molten.arsenicbronze")
 			)) {
 				r.mEnabled = false;
 			} else if (r.mFluidInputs.length == 1 && r.mOutputs.length == 1 && (

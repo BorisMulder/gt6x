@@ -4,11 +4,22 @@ import gregapi.block.MaterialMachines;
 import gregapi.block.multitileentity.MultiTileEntityBlock;
 import gregapi.block.multitileentity.MultiTileEntityRegistry;
 import gregapi.data.MD;
+import gregapi.data.OP;
+import gregapi.oredict.OreDictManager;
+import gregapi.oredict.OreDictMaterial;
+import gregapi.oredict.OreDictPrefix;
+import gregapi.oredict.event.IOreDictListenerEvent;
 import gregapi.util.ST;
+import gregapi.util.UT;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.OreDictionary;
 import org.altadoon.gt6x.Gt6xMod;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static gregapi.data.CS.*;
 
@@ -24,6 +35,8 @@ public class MTEx {
 	public static MultiTileEntityBlock PlasticBlock = MultiTileEntityBlock.getOrCreate(Gt6xMod.MOD_ID, "redstoneLight", Material.redstoneLight, Block.soundTypeWood, TOOL_saw, 0, 0, 15, false, false);
 	public static MultiTileEntityBlock MachineBlock = MultiTileEntityBlock.getOrCreate(MD.GT.mID, "machine", MaterialMachines.instance, Block.soundTypeMetal, TOOL_wrench, 0, 0, 15, false, false);
 	public static MultiTileEntityBlock StoneBlock = MultiTileEntityBlock.getOrCreate(MD.GT.mID, "rock", Material.rock, Block.soundTypeStone, TOOL_pickaxe, 0, 0, 15, false, false);
+
+	public static MultiTileEntityBlock UtilMetalBlock = MultiTileEntityBlock.getOrCreate(MD.GT.mID, "redstoneLight", Material.redstoneLight, Block.soundTypeMetal, TOOL_pickaxe, 0, 0, 15, false, false);
 
 	public enum IDs {
 		/// Available: -32768 to 32767 (shorts)
@@ -74,6 +87,8 @@ public class MTEx {
 		BOF(250),
 		BOFWall(251),
 		BOFLance(252),
+		PipesCrVSteel(260), // 260-279
+		AnvilCrVSteel(280),
 
 		// Vertical Mixers: 300-319
 		VertMixer1(300),
@@ -234,6 +249,29 @@ public class MTEx {
 			ItemStack it = gt6MTEReg.getItem(id);
 			ST.hide(it);
 			CRx.disableGt6(it);
+		}
+	}
+
+	/**
+	 * Disables all 7 sizes of a GT6 fluid pipe. The pipes are also removed as the OreDict items of the material, otherwise the Extruder, Welder and Boxinator would still make them.
+	 * Their item data is kept, so existing pipes can still be recycled.
+	 * @param firstId ID of the tiny pipe
+	 */
+	public static void disableGT6FluidPipes(int firstId, OreDictMaterial mat) {
+		Map<?, ?> unificationTargets = (Map<?, ?>) UT.Reflection.getFieldContent(OreDictManager.INSTANCE, "sName2StackMap");
+		List<?> oreDictStacks = (List<?>) UT.Reflection.getFieldContent(OreDictionary.class, "idToStack");
+		Set<?> registrations = (Set<?>) UT.Reflection.getFieldContent(OreDictManager.INSTANCE, "mGlobalRegistrations"); // GT6 restores the unification targets from these in PostInit
+		OreDictPrefix[] sizes = {OP.pipeTiny, OP.pipeSmall, OP.pipeMedium, OP.pipeLarge, OP.pipeHuge, OP.pipeQuadruple, OP.pipeNonuple};
+
+		for (int i = 0; i < sizes.length; i++) {
+			short id = (short) (firstId + i);
+			disableGT6MTE(id);
+
+			String oreName = sizes[i].dat(mat).toString();
+			ItemStack pipe = gt6MTEReg.getItem(id);
+			if (unificationTargets != null) unificationTargets.remove(oreName);
+			if (registrations != null) registrations.removeIf(reg -> ST.equal(((IOreDictListenerEvent.OreDictRegistrationContainer) reg).mStack, pipe));
+			if (oreDictStacks != null) ((List<?>) oreDictStacks.get(OreDictionary.getOreID(oreName))).removeIf(stack -> ST.equal((ItemStack) stack, pipe));
 		}
 	}
 }

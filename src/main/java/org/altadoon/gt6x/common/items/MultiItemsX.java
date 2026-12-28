@@ -45,7 +45,7 @@ public class MultiItemsX extends MultiItemRandom {
 		CR.shaped(ILx.SparkPlugs.get(1), CR.DEF_REV, "BCB", "CAC", "BMB", 'B', bolt.dat(MT.Invar), 'C', cableGt01.dat(ANY.Cu), 'M', IL.MOTORS[1], 'A', "gt:re-battery1");
 
 		ILx.SuperCharger.set(addItem(6, "Supercharger", "Forces air into engines"));
-		CR.shaped(ILx.SuperCharger.get(1), CR.DEF_REV, "PUP", "RSR", "TUT", 'P', pipeSmall.dat(MT.Al), 'U', plateCurved.dat(MT.Magnalium), 'R', tbcCoatedRotor.dat(MT.Magnalium), 'S', stick.dat(MTx.HSSM2), 'T', stick.dat(MT.Teflon));
+		CR.shaped(ILx.SuperCharger.get(1), CR.DEF_REV, "PUP", "RSR", "TUT", 'P', pipeSmall.dat(MT.Al), 'U', plateCurved.dat(MT.Magnalium), 'R', tbcCoatedRotor.dat(MT.Magnalium), 'S', stick.dat(MTx.HSSM), 'T', stick.dat(MT.Teflon));
 
 		ILx.FuelInjectorCopper   .set(addItem(7, "Fuel Injector (Copper)", "Sprays pressurized fuel into engines"));
 		ILx.FuelInjectorSteel    .set(addItem(8, "Fuel Injector (Steel)", "Sprays pressurized fuel into engines"));
