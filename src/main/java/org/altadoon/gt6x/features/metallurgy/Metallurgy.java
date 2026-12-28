@@ -282,7 +282,7 @@ public class Metallurgy extends GT6XFeature {
 	}
 
 	private void changeAlloySmeltingRecipes() {
-		for (OreDictMaterial mat : new OreDictMaterial[]{ MT.Si, MT.Fe, MT.WroughtIron, MT.Steel, MT.MeteoricSteel, MT.StainlessSteel, MT.TungstenCarbide, MT.Ta4HfC5, MT.SiC, MT.Vibramantium, MT.YttriumBariumCuprate }) {
+		for (OreDictMaterial mat : new OreDictMaterial[]{ MT.Si, MT.Fe, MT.WroughtIron, MT.Steel, MT.MeteoricSteel, MT.StainlessSteel, MT.TungstenSteel, MT.TungstenCarbide, MT.Ta4HfC5, MT.SiC, MT.Vibramantium, MT.YttriumBariumCuprate }) {
 			removeAlloySmeltingRecipe(mat);
 		}
 
@@ -800,10 +800,10 @@ public class Metallurgy extends GT6XFeature {
 		RMx.Thermite.addRecipe(0, 4, OMx.stacks(MT.Ca, 4*U, MT.Adamantine, 7*U), 600, OM.stack(MT.Ad, 3*U), OM.stack(MTx.CaO, 8*U));
 
 		// (Acidic/simple) Bessemer Process
-		RMx.Bessemer.addRecipe(0, 1, OMx.stacks(OM.stack(MT .PigIron          , 4*U), OM.stack(MT.Air, 2*U)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 3*U));
-		RMx.Bessemer.addRecipe(0, 1, OMx.stacks(OM.stack(MT .IronCast         , 4*U), OM.stack(MT.Air, 2*U)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 3*U));
-		RMx.Bessemer.addRecipe(0, 2, OMx.stacks(OM.stack(MTx.Cementite        , 4*U), OM.stack(MT.Air, 3*U)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 3*U));
-		RMx.Bessemer.addRecipe(0, 2, OMx.stacks(OM.stack(MTx.MeteoricCementite, 4*U), OM.stack(MT.Air, 3*U)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 3*U));
+		RMx.Bessemer.addRecipe(0, 3, OMx.stacks(OM.stack(MT .PigIron          , 12*U), OM.stack(MT.Air, 6*U)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 10*U));
+		RMx.Bessemer.addRecipe(0, 3, OMx.stacks(OM.stack(MT .IronCast         , 12*U), OM.stack(MT.Air, 6*U)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 10*U));
+		RMx.Bessemer.addRecipe(0, 6, OMx.stacks(OM.stack(MTx.Cementite        , 12*U), OM.stack(MT.Air, 9*U)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 10*U));
+		RMx.Bessemer.addRecipe(0, 6, OMx.stacks(OM.stack(MTx.MeteoricCementite, 12*U), OM.stack(MT.Air, 9*U)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 10*U));
 
 		OreDictMaterialStack[][] fluxes = new OreDictMaterialStack[][] {
 				OMx.stacks(MTx.MgO, U, MTx.CaO, U),
@@ -811,10 +811,10 @@ public class Metallurgy extends GT6XFeature {
 		};
 		for (OreDictMaterialStack[] flux : fluxes) {
 			// Basic Bessemer Process
-			RMx.Bessemer.addRecipe(0, 1, Code.concatArrays(OMx.stacks(OM.stack(MT .PigIron          , 6*U), OM.stack(MT.Air, 3*U)), flux), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 5*U), OM.stack(MTx.ConverterSlag, 2*U));
-			RMx.Bessemer.addRecipe(0, 1, Code.concatArrays(OMx.stacks(OM.stack(MT .IronCast         , 6*U), OM.stack(MT.Air, 2*U)), flux), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 5*U), OM.stack(MTx.ConverterSlag, 2*U));
-			RMx.Bessemer.addRecipe(0, 2, Code.concatArrays(OMx.stacks(OM.stack(MTx.Cementite        , 6*U), OM.stack(MT.Air, 4*U)), flux), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 5*U), OM.stack(MTx.ConverterSlag, 2*U));
-			RMx.Bessemer.addRecipe(0, 2, Code.concatArrays(OMx.stacks(OM.stack(MTx.MeteoricCementite, 6*U), OM.stack(MT.Air, 4*U)), flux), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 5*U), OM.stack(MTx.ConverterSlag, 2*U));
+			RMx.Bessemer.addRecipe(0, 3, Code.concatArrays(OMx.stacks(OM.stack(MT .PigIron          , 18*U), OM.stack(MT.Air, 9*U)), OMx.mul(2, flux)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 16*U), OM.stack(MTx.ConverterSlag, 4*U));
+			RMx.Bessemer.addRecipe(0, 3, Code.concatArrays(OMx.stacks(OM.stack(MT .IronCast         , 18*U), OM.stack(MT.Air, 6*U)), OMx.mul(2, flux)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 16*U), OM.stack(MTx.ConverterSlag, 4*U));
+			RMx.Bessemer.addRecipe(0, 6, Code.concatArrays(OMx.stacks(OM.stack(MTx.Cementite        , 18*U), OM.stack(MT.Air, 12*U)), OMx.mul(2, flux)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 16*U), OM.stack(MTx.ConverterSlag, 4*U));
+			RMx.Bessemer.addRecipe(0, 6, Code.concatArrays(OMx.stacks(OM.stack(MTx.MeteoricCementite, 18*U), OM.stack(MT.Air, 12*U)), OMx.mul(2, flux)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 16*U), OM.stack(MTx.ConverterSlag, 4*U));
 
 			// Basic Oxygen Process
 			RMx.BOF.addRecipe(0, 4, Code.concatArrays(OMx.stacks(OM.stack(MT .PigIron          , 18*U), OM.stack(MT.O, 4*U)), OMx.mul(2, flux)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 17*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 7*2*U));
@@ -829,7 +829,7 @@ public class Metallurgy extends GT6XFeature {
 		}
 
 		// Vanadium slag route: 2 (Fe5C)6V2 + 19 O -> 58 Fe (steel) + 2 FeV2O4 + 11 CO (the remaining C stays in the steel)
-		RMx.Bessemer.addRecipe(0, 15, OMx.stacks(OM.stack(MTx.VPigIron, 64*U), OM.stack(MT.Air, 42*U)), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 45*U), OM.stack(MTx.Coulsonite, 14*U)); // like for pig iron, 1/4 of the Fe is lost
+		RMx.Bessemer.addRecipe(0, 15, OMx.stacks(OM.stack(MTx.VPigIron, 64*U), OM.stack(MT.Air, 42*U)), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 50*U), OM.stack(MTx.Coulsonite, 14*U)); // like for pig iron, 1/6 of the Fe is lost
 		RMx.BOF.addRecipe(0, 14, OMx.stacks(MTx.VPigIron, 64*U, MT.O, 19*U), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 58*U), OM.stack(MTx.Coulsonite, 14*U), OM.stack(MT.CO, 11*2*U));
 
 		// Silicothermic reduction to FeV: 2 V2O5 + 5 Fe3Si + 5 CaO -> 4 FeV + 11 Fe + 5 CaSiO3
@@ -857,6 +857,8 @@ public class Metallurgy extends GT6XFeature {
 			RMx.EAF.addRecipe(0, OMx.stacks(phosphorus, 13*U, MT.SiO2, 3*3*U, MT.C, 5*U), 1850, OM.stack(MTx.Slag, 3*5*U), OM.stack(MTx.P_CO_Gas, 12*U));
 		}
 		RMx.EAF.addRecipe(0, OMx.stacks(MTx.P2O5, 7*U, MT.C, 5*U), 1850, OM.stack(MTx.P_CO_Gas, 12*U));
+
+		addFerrotungstenRecipes();
 
 		// HSS-T1
 		RMx.EAF.addRecipe(0, OMx.stacks(MT.PigIron  , 15*U, MT.Steel, 55*U, MT.TungstenSteel, 12*U, MTx.FeCr2, 6*U, MTx.FeV         , 2*U), MTx.HSST1.mMeltingPoint, OM.stack(MTx.HSST1, 90*U));
@@ -960,6 +962,60 @@ public class Metallurgy extends GT6XFeature {
 						outputs
 				);
 			}
+		}
+	}
+
+	/** Ferrotungsten is Tungstensteel (FeW) here, because that has the same composition. */
+	private void addFerrotungstenRecipes() {
+		// WO3 boils at 1970 K and the tungstates at even lower temperatures (averaged from their elements), so they have to be reduced below that.
+		final long carbonTemp = 1100+C;
+
+		// From the elements, replaces the GT6 crucible alloying recipes
+		for (OreDictMaterial steel : new OreDictMaterial[] { MT.Steel, MT.MeteoricSteel }) {
+			for (OreDictMaterial tungsten : new OreDictMaterial[] { MT.W, MT.TungstenSintered }) {
+				RMx.EAF.addRecipe(0, OMx.stacks(steel, U, tungsten, U), MT.TungstenSteel.mMeltingPoint, OM.stack(MT.TungstenSteel, 2*U));
+			}
+		}
+
+		// Carbothermic reduction: WO3 + 3 C -> W + 3 CO. The W stays solid in the EAF, unless there is steel to alloy with.
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 4*U, MT.C, 3*U), carbonTemp, OM.stack(MT.W, U), OM.stack(MT.CO, 3*2*U));
+		// Silicothermic reduction: 2 WO3 + 3 Fe3Si + 3 CaO -> 2 FeW + 7 Fe + 3 CaSiO3
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 8*U, MTx.Fe3Si, 12*U, MTx.CaO, 6*U), 1650+C, OM.stack(MT.TungstenSteel, 4*U), OM.stack(MT.Fe, 7*U), OM.stack(MTx.Slag, 15*U));
+		// Combined reduction without excess Fe: 3 WO3 + Fe3Si + CaO + 7 C -> 3 FeW + CaSiO3 + 7 CO
+		// Must not need a higher temperature than the carbothermic reduction, or that would use up the WO3 and C first.
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 12*U, MTx.Fe3Si, 4*U, MTx.CaO, 2*U, MT.C, 7*U), carbonTemp, OM.stack(MT.TungstenSteel, 6*U), OM.stack(MTx.Slag, 5*U), OM.stack(MT.CO, 7*2*U));
+
+		// Direct smelting of tungstate ores. Like the other ores, they contain 1 SiO2 of gangue per 2 metal atoms, which binds 1 CaO or MnO.
+		// Ferberite has enough Fe by itself: FeWO4 + 4 C + CaO -> FeW + CaSiO3 + 4 CO
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Ferberite, 6*U, MT.C, 4*U, MTx.CaO, 2*U), carbonTemp, OM.stack(MT.TungstenSteel, 2*U), OM.stack(MTx.Slag, 5*U), OM.stack(MT.CO, 4*2*U));
+
+		// The others need added Fe, as metal or as iron ore. {material, U, Fe atoms}
+		final Object[][] ironSources = {
+				{MT.Steel, 1L, 1L}, {MT.Fe, 1L, 1L}, {MTx.FeO, 4L, 2L}, {MT.Fe2O3, 5L, 2L}, {MT.OREMATS.Magnetite, 14L, 6L}
+		};
+		for (Object[] source : ironSources) {
+			final OreDictMaterial iron = (OreDictMaterial)source[0];
+			final long amount = (Long)source[1], fe = (Long)source[2];
+			final long O = amount - fe; // each O needs 1 more C
+			final long oreGangue = O > 0 ? fe / 2 : 0; // SiO2 from the iron ore
+
+			// Scheelite already contains CaO, so it needs SiO2 as flux instead (minus what the iron ore contains):
+			// CaWO4 + Fe + 3 C + SiO2 -> FeW + CaSiO3 + 3 CO
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Scheelite, 6*fe*U, iron, amount*U, MT.C, (3*fe+O)*U, MT.SiO2, 3*(fe-oreGangue)*U), carbonTemp,
+					OM.stack(MT.TungstenSteel, 2*fe*U), OM.stack(MTx.Slag, 5*fe*U), OM.stack(MT.CO, (3*fe+O)*2*U));
+
+			// Huebnerite, the gangue binds the MnO: MnWO4 + Fe + 3 C (+ SiO2) -> FeW + MnSiO3 + 3 CO. Only the gangue of iron ore needs CaO.
+			if (oreGangue == 0) {
+				RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Huebnerite, 6*fe*U, iron, amount*U, MT.C, 3*fe*U), carbonTemp,
+						OM.stack(MT.TungstenSteel, 2*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MT.CO, 3*fe*2*U));
+			} else {
+				RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Huebnerite, 6*fe*U, iron, amount*U, MT.C, (3*fe+O)*U, MTx.CaO, 2*oreGangue*U), carbonTemp,
+						OM.stack(MT.TungstenSteel, 2*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MTx.Slag, 5*oreGangue*U), OM.stack(MT.CO, (3*fe+O)*2*U));
+			}
+
+			// Wolframite, half Ferberite and half Huebnerite: FeMn(WO4)2 + Fe + 7 C + CaO -> 2 FeW + MnSiO3 + CaSiO3 + 7 CO
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.Wolframite, 12*fe*U, iron, amount*U, MT.C, (7*fe+O)*U, MTx.CaO, 2*(fe+oreGangue)*U), carbonTemp,
+					OM.stack(MT.TungstenSteel, 4*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MTx.Slag, 5*(fe+oreGangue)*U), OM.stack(MT.CO, (7*fe+O)*2*U));
 		}
 	}
 

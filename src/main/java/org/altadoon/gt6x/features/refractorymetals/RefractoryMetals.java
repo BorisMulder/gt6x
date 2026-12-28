@@ -195,7 +195,7 @@ public class RefractoryMetals extends GT6XFeature {
 		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MT.OREMATS.Pinalite  , 11), FL.array(MTx.ConcHCl.liquid(20*U, true)), FL.array(MTx.PbCl2Solution.liquid(18*U, false), MT.H2O.liquid(6*U, false)), dust.mat(MT.H2WO4, 7));
 		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MT.OREMATS.Russellite, 9 ), FL.array(MT .HCl      .gas   (12*U, true)), FL.array(MTx.BiCl3Solution.liquid(14*U, false)), dust.mat(MT.H2WO4, 7));
 		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MT.OREMATS.Stolzite  , 6 ), FL.array(MTx.ConcHCl.liquid(10*U, true)), FL.array(MTx.PbCl2Solution.liquid(6*U, false), MT.H2O.liquid(3*U, false)), dust.mat(MT.H2WO4, 7));
-		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MTx.Wolframite       , 12), FL.array(MTx.ConcHCl.liquid(10*U, true)), FL.array(MTx.FeCl2Solution.liquid(3*U, false), MTx.MnCl2Solution.liquid(3*U, false), MT.H2O.liquid(3*U, false)), dust.mat(MT.H2WO4, 7));
+		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MTx.Wolframite       , 6 ), FL.array(MTx.ConcHCl.liquid(10*U, true)), FL.array(MTx.FeCl2Solution.liquid(3*U, false), MTx.MnCl2Solution.liquid(3*U, false), MT.H2O.liquid(3*U, false)), dust.mat(MT.H2WO4, 7));
 
 		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.H2MoO4, 7), NF, FL.Water.make( 3000), dust.mat(MTx.MoO3, 4));
 		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MT .H2WO4 , 7), NF, FL.Water.make( 3000), dust.mat(MT .WO3 , 4));
