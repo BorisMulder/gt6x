@@ -478,6 +478,130 @@ public class Metallurgy extends GT6XFeature {
 			highHeatSintering = new ICondition.And(ANTIMATTER.NOT, EXTRUDER, OreDictMaterialCondition.meltmin(3300), fullforge());
 
 	private void addRecipes() {
+		addAllBlastFurnaceRecipes();
+		addConverterRecipes();
+		addChemicalRefinementRecipes();
+		addMiscSinteringRecipes();
+		addDRIRecipes();
+		addMetallothermicReductionRecipes();
+		addFerromanganeseRecipes();
+		addFerrotungstenRecipes();
+		addHighSpeedSteelRecipes();
+		addMiscEAFRecipes();
+
+		// Wrought Iron
+		RM.Anvil.addRecipe2(false, 64, 192, scrapGt.mat(MTx.SpongeIron, 9), scrapGt.mat(MTx.SpongeIron, 9), ingot.mat(MT.WroughtIron, 1), scrapGt.mat(MTx.FerrousSlag, 8));
+
+		// mixing from/to molten ferrochrome and steel
+		for (String iron : new String[] {"molten.iron", "molten.wroughtiron", "molten.meteoriciron", "molten.steel"}) {
+			mix(iron, 1, "molten.gold", 1, "molten.angmallen", 2);
+			mix(iron, 1, "molten.tin", 1,"molten.tinalloy", 2);
+			mix(iron, 2, "molten.nickel", 1, "molten.invar", 3);
+			mix(iron, 1, "molten.chromium", 2, "molten.ferrochrome", 3);
+			mix(iron, 1, "molten.chromium", 1, "molten.aluminium" , 1, "molten.kanthal", 3);
+			mix(iron, 1, "molten.ferrochrome", 3, "molten.aluminium" , 2, "molten.kanthal", 6);
+		}
+
+	}
+
+	private void addDRIRecipes() {
+		// DRI and Fe3C
+		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(0), dust.mat(MT.Fe2O3, 5), FL.array(MT.CO .gas(8  * 2 * U25 , true), MT.H.gas(73  * 2 * U25 , true)), FL.array(MT.H2O.liquid(73  * 3 * U25 , false)), dust.mat(MTx.SpongeIron, 3));
+		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(1), dust.mat(MT.Fe2O3, 5), FL.array(MT.CO .gas(81 * 2 * U100, true), MT.H.gas(243 * 2 * U100, true)), FL.array(MT.H2O.liquid(243 * 3 * U100, false), MT.CO2.gas(49 * 3 * U100, false)), dust.mat(MTx.SpongeIron, 3));
+		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(2), dust.mat(MT.Fe2O3, 5), FL.array(MT.CO .gas(81 * 2 * U50 , true), MT.H.gas(81  * 2 * U50 , true)), FL.array(MT.H2O.liquid(81  * 3 * U50 , false), MT.CO2.gas(65 * 3 * U50 , false)), dust.mat(MTx.SpongeIron, 3));
+		RMx.DirectReduction.addRecipe2(true, 64, 32, ST.tag(3), dust.mat(MT.Fe2O3, 5), FL.array(MT.CH4.gas(8  *     U15 , true), MT.H.gas(23  * 2 * U15 , true)), FL.array(MT.H2O.liquid(39  * 3 * U15 , false)), dust.mat(MTx.ImpureCementite, 3));
+
+		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(0), dust.mat(MTx.FeO , 4), FL.array(MT.CO .gas(8  * 2 * U25 , true), MT.H.gas(48  * 2 * U25 , true)), FL.array(MT.H2O.liquid(63  * 3 * U25 , false)), dust.mat(MTx.SpongeIron, 3));
+		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(1), dust.mat(MTx.FeO , 4), FL.array(MT.CO .gas(14 * 2 * U25 , true), MT.H.gas(42  * 2 * U25 , true)), FL.array(MT.H2O.liquid(42  * 3 * U25 , false), MT.CO2.gas(6  * 3 * U25 , false)), dust.mat(MTx.SpongeIron, 3));
+		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(2), dust.mat(MTx.FeO , 4), FL.array(MT.CO .gas(28 * 2 * U25 , true), MT.H.gas(28  * 2 * U25 , true)), FL.array(MT.H2O.liquid(28  * 3 * U25 , false), MT.CO2.gas(20 * 3 * U25 , false)), dust.mat(MTx.SpongeIron, 3));
+		RMx.DirectReduction.addRecipe2(true, 64, 32, ST.tag(3), dust.mat(MTx.FeO , 4), FL.array(MT.CH4.gas(8  *     U15 , true), MT.H.gas(8   * 2 * U15 , true)), FL.array(MT.H2O.liquid(24  * 3 * U15 , false)), dust.mat(MTx.ImpureCementite, 3));
+
+		for(OreDictMaterial limonite : new OreDictMaterial[] {MT.OREMATS.BrownLimonite, MT.OREMATS.YellowLimonite }) {
+			RMx.DirectReduction.addRecipe2(true, 64, 96, ST.tag(0), dust.mat(limonite, 8), FL.array(MT.CO .gas(8  * 2 * U25 , true), MT.H.gas(73  * 2 * U25 , true)), FL.array(MT.H2O.liquid(73  * 3 * U25  + 3 * U, false)), dust.mat(MTx.SpongeIron, 3));
+			RMx.DirectReduction.addRecipe2(true, 64, 96, ST.tag(1), dust.mat(limonite, 8), FL.array(MT.CO .gas(81 * 2 * U100, true), MT.H.gas(243 * 2 * U100, true)), FL.array(MT.H2O.liquid(243 * 3 * U100 + 3 * U, false), MT.CO2.gas(49 * 3 * U100, false)), dust.mat(MTx.SpongeIron, 3));
+			RMx.DirectReduction.addRecipe2(true, 64, 96, ST.tag(2), dust.mat(limonite, 8), FL.array(MT.CO .gas(81 * 2 * U50 , true), MT.H.gas(81  * 2 * U50 , true)), FL.array(MT.H2O.liquid(81  * 3 * U50  + 3 * U, false), MT.CO2.gas(65 * 3 * U50 , false)), dust.mat(MTx.SpongeIron, 3));
+			RMx.DirectReduction.addRecipe2(true, 64, 48, ST.tag(3), dust.mat(limonite, 8), FL.array(MT.CH4.gas(8  *     U15 , true), MT.H.gas(23  * 2 * U15 , true)), FL.array(MT.H2O.liquid(39  * 3 * U15  + 3 * U, false)), dust.mat(MTx.ImpureCementite, 3));
+		}
+
+		RMx.DirectReduction.addRecipe2(true, 64, 64*3, ST.tag(0), dust.mat(MT.OREMATS.Magnetite, 14), FL.array(MT.CO .gas(24  * 2 * U25 , true), MT.H.gas(254 * 2 * U25 , true)), FL.array(MT.H2O.liquid(254 * 3 * U25 , false)), dust.mat(MTx.SpongeIron, 9));
+		RMx.DirectReduction.addRecipe2(true, 64, 64*3, ST.tag(1), dust.mat(MT.OREMATS.Magnetite, 14), FL.array(MT.CO .gas(218 * 2 * U100, true), MT.H.gas(654 * 2 * U100, true)), FL.array(MT.H2O.liquid(654 * 3 * U100, false), MT.CO2.gas(122 * 3 * U100, false)), dust.mat(MTx.SpongeIron, 9));
+		RMx.DirectReduction.addRecipe2(true, 64, 64*3, ST.tag(2), dust.mat(MT.OREMATS.Magnetite, 14), FL.array(MT.CO .gas(218 * 2 * U50 , true), MT.H.gas(218 * 2 * U50 , true)), FL.array(MT.H2O.liquid(218 * 3 * U50 , false), MT.CO2.gas(170 * 3 * U50 , false)), dust.mat(MTx.SpongeIron, 9));
+		RMx.DirectReduction.addRecipe2(true, 64, 32*3, ST.tag(3), dust.mat(MT.OREMATS.Magnetite, 14), FL.array(MT.CH4.gas(8   *     U5  , true), MT.H.gas(18  * 2 * U5  , true)), FL.array(MT.H2O.liquid(34  * 3 * U5  , false)), dust.mat(MTx.ImpureCementite, 9));
+
+		// Misc direct reduction
+		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.PbO  , 1), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Pb, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MT .MnO2 , 1), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MTx.MnO, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.GeO2 , 3), MT.H.gas(4*U, true), MT.H2O.liquid(6*U, false), dust.mat(MT.Ge, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.In2O3, 5), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.In, 2));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.Sb2O3, 5), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.Sb, 2));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.Bi2O3, 5), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.Bi, 2));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.BiCl3, 4), MT.H.gas(3*U, true), MT.HCl.gas   (6*U, false), dust.mat(MT.Bi, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MT.WO3   , 4), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.W , 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.MoO3 , 4), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.Mo, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.HgO  , 2), MT.H.gas(2*U, true), FL.array(MT.H2O.liquid(3*U, false), MT.Hg.liquid(U, false)));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.CdO  , 2), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Cd, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.CoO  , 2), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Co, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.Co3O4, 7), MT.H.gas(8*U, true), MT.H2O.liquid(12*U, false), dust.mat(MT.Co, 3));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MT.OREMATS.Garnierite, 1), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Ni, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MT.OREMATS.Cassiterite, 1), MT.H.gas(4*U, true), MT.H2O.liquid(6*U, false), dust.mat(MT.Sn, 1));
+		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.NH4ReO4, 6), FL.array(MT.H.gas(7*U, true)), FL.array(MT.H2O.liquid(12*U, false), MT.NH3.gas(U, false)), dust.mat(MT.Re, 1));
+
+		// HBI
+		RM.Compressor.addRecipe1(true, 16, 32, dust.mat(MTx.SpongeIron, 1), ingot.mat(MTx.HBI, 1));
+	}
+
+	private void addHighSpeedSteelRecipes() {
+		final OreDictMaterial HSS = MT.TungstenSteel;
+
+		// HSS is Cr-V Steel (Fe115C4Cr6V2Mn2Si) + 9 FeW = 18 wt% W. If the Cr-V Steel ingredients are in the EAF instead, they alloy into it first.
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.CrVSteel, 7 *U, MTx.FeW, U), HSS.mMeltingPoint, OM.stack(HSS, 8*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(HSS         , 17*U, MT.Mo  , U), MTx.HSSM.mMeltingPoint, OM.stack(MTx.HSSM, 18*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.HSSM    , 17*U, MT.Co  , U), MT.HSSE.mMeltingPoint, OM.stack(MT.HSSE, 18*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.HSSE     , 8 *U, MT.Ta4HfC5, U), MTx.HSSTHC.mMeltingPoint, OM.stack(MTx.HSSTHC, 9*U));
+
+		// Ground and rolled HSS-M
+		RM.Lathe.addRecipe1(true, 16, 256, stickLong.mat(MTx.HSSM, 1), stick.mat(MT.HSSG, 1), dustSmall.mat(MTx.HSSM, 2));
+		RM.RollingMill.addRecipe1(true, 16, 256, stickLong.mat(MTx.HSSM, 1), plate.mat(MTx.HSSR, 1));
+
+		// Reinforced with superhard (Os,Ir)B2
+		RMx.Sintering.addRecipeX(true, 96, 2048, ST.array(ST.tag(3), dust.mat(MT.HSSE, 15), dust.mat(MT.Osmiridium, 1), dust.mat(MT.B, 2)), ingot.mat(MT.HSSS, 18));
+
+		// Sputtered with TiN. The LV Drill is made of a rod and a screw instead of a tool head.
+		if (Gt6xMod.isEnabled(Electronics.class)) {
+			ICondition<OreDictPrefix> coatable = prefix -> prefix == stick || prefix == screw || (prefix.contains(TOOL_HEAD) && !prefix.contains(NEEDS_SHARPENING));
+			RMx.VacuumChamber.add(new RecipeMapHandlerMaterial(MTx.HSSM, MT.N.gas(U20, true), 64, 256, NF, MTx.HSSTiN, dustTiny.mat(MT.Ti, 1), true, coatable));
+		}
+	}
+
+	private void addMiscEAFRecipes() {
+		// EAF steelmaking
+		RMx.EAF.addRecipe(0, 15, OMx.stacks(MTx.ImpureCementite, 75*U, MT.O, U*15, MTx.CaO  , U*10, MTx.MgO             , U*4), MTx.FerrousSlag.mMeltingPoint, OM.stack(MT.Steel, 45*U), OM.stack(MTx.DRISlag, 40*U), OM.stack(MT.CO, 53*U2));
+		RMx.EAF.addRecipe(0, 15, OMx.stacks(MTx.ImpureCementite, 75*U, MT.O, U*15, MTx.CaO  , U*6 , MTx.CalcinedDolomite, U*8), MTx.FerrousSlag.mMeltingPoint, OM.stack(MT.Steel, 45*U), OM.stack(MTx.DRISlag, 40*U), OM.stack(MT.CO, 53*U2));
+		RMx.EAF.addRecipe(0, 10, OMx.stacks(MTx.SpongeIron     , 75*U, MT.O, U*10, MTx.CaO  , U*10, MTx.MgO             , U*4), MTx.FerrousSlag.mMeltingPoint, OM.stack(MT.Steel, 45*U), OM.stack(MTx.DRISlag, 40*U), OM.stack(MT.CO, 8*2*U));
+		RMx.EAF.addRecipe(0, 10, OMx.stacks(MTx.SpongeIron     , 75*U, MT.O, U*10, MTx.CaO  , U*6 , MTx.CalcinedDolomite, U*8), MTx.FerrousSlag.mMeltingPoint, OM.stack(MT.Steel, 45*U), OM.stack(MTx.DRISlag, 40*U), OM.stack(MT.CO, 8*2*U));
+
+		// Metallurgical silicon in EAF. SiC also forms from SiO2 + C at lower temperatures (see Ceramics SSS recipe) and is reduced by SiO2 at higher temperatures.
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.SiO2, 3*U, MT.C  , 2*U), 2000+C, OM.stack(MT.Si,   U), OM.stack(MT.CO, 2*2*U)); // SiO2 + 2 C -> Si + 2 CO
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.SiO2, 3*U, MT.SiC, 4*U), 2000+C, OM.stack(MT.Si, 3*U), OM.stack(MT.CO, 2*2*U)); // SiO2 + 2 SiC -> 3 Si + 2 CO
+
+		// Pure phosphorus production in EAF
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.Apatite, 2*3*U, MT.SiO2, 9*U, MT.C, 5*U), 1850, OM.stack(MTx.Slag, 3*5*U), OM.stack(MT.CaCl2, U), OM.stack(MTx.P_CO_Gas, 12*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.Hydroxyapatite, 4*U, MT.SiO2, 6*U, MT.C, 3*U), 1850, OM.stack(MTx.Slag, 10*U), OM.stack(MTx.P_CO_Gas, 36*U5));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.Phosphorite, 2*3*U, MT.SiO2, 9*U, MT.C, 5*U), 1850, OM.stack(MTx.Slag, 3*5*U), OM.stack(MT.CaF2, U), OM.stack(MTx.P_CO_Gas, 12*U));
+		for (OreDictMaterial phosphorus : new OreDictMaterial[] { MT.Phosphorus, MT.PhosphorusBlue, MT.PhosphorusRed, MT.PhosphorusWhite}) {
+			RMx.EAF.addRecipe(0, OMx.stacks(phosphorus, 13*U, MT.SiO2, 3*3*U, MT.C, 5*U), 1850, OM.stack(MTx.Slag, 3*5*U), OM.stack(MTx.P_CO_Gas, 12*U));
+		}
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.P2O5, 7*U, MT.C, 5*U), 1850, OM.stack(MTx.P_CO_Gas, 12*U));
+
+		// TMS-196
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 42*U, MT.Cr      , 4 *U, MT.Al, 8*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT .Mo       , U  , MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 26*U, MT.Nichrome, 20*U, MT.Al, 8*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT .Mo       , U  , MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 29*U, MT.Nichrome, 10*U, MT.Al, 8*U, MT.Co, 3*U, MT.Ru, 2*U, MT.Ta, U, MTx.Hastelloy, 9*U, MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
+	}
+
+	private static final OreDictMaterial[] CALCITE_FLUXES = {MT.CaCO3, MT.STONES.Limestone, MT.Chalk};
+
+	private void addAllBlastFurnaceRecipes() {
 		OreDictMaterialStack[][] smeltOxides = new OreDictMaterialStack[][] {
 				{new OreDictMaterialStack(MT.Fe2O3, 5), new OreDictMaterialStack(MT.PigIron, 2)},
 				{new OreDictMaterialStack(MT.OREMATS.Magnetite, 7), new OreDictMaterialStack(MT.PigIron, 3)},
@@ -570,8 +694,6 @@ public class Metallurgy extends GT6XFeature {
 			addBlastFurnaceRecipes(siliceous, sinterAmount, false, true, null, 0, null, totalOxygen, mult, fe3si);
 		}
 
-		addFerromanganeseRecipes();
-
 		// Pidgeon Process
 		RMx.BlastFurnace.addRecipeX(true, 8, 640, ST.array(dust.mat(MTx.CalcinedDolomite, 8), dust.mat(MT.Si, 1), dust.mat(MT.SiO2, 3)), ZL_FS, FL.array(MT.Mg.gas(2*U, false)), gem.mat(MTx.Slag, 10));
 		RMx.BlastFurnace.addRecipeX(true, 8, 384, ST.array(dust.mat(MTx.MgO, 4), dust.mat(MTx.CaO, 2), dust.mat(MT.Si, 1)), ZL_FS, FL.array(MT.Mg.gas(2*U, false)), gem.mat(MTx.Slag, 5));
@@ -581,373 +703,7 @@ public class Metallurgy extends GT6XFeature {
 		FM.Burn.addRecipe0(true, -16, 1, MTx.BlastFurnaceGas.gas(3*U1000, true), FL.CarbonDioxide.make(1), ZL_IS);
 		// fractional distillation of Zn-Cd vapour from the blast furnace separates out Cd
 		RM.Distillery.addRecipe1(true, 16, 64, ST.tag(0), FL.array(MTx.ZnCdVapour.gas(U, true)), FL.array(MT.Cd.liquid(U9, false)), OM.dust(MT.Zn, 8*U9));
-
-		// Separation of mineral sands. The sifter is only half as efficient
-		for (OreDictMaterial[] mineralSand : mineralSands()) {
-			RM.MagneticSeparator.addRecipe1(true, 16, 32, new long[]{10000, 10000, 1000, 2500, 1000}, dust.mat(mineralSand[0], 10), dust.mat(MT.OREMATS.Magnetite, 7), dust.mat(mineralSand[1], 3), nugget.mat(MT.Au, 1), dustTiny.mat(MT.OREMATS.Ferrovanadium, 1), dustTiny.mat(MT.TiO2, 1));
-			RM.Sifting          .addRecipe1(true, 16, 64, new long[]{10000, 10000, 1000, 2500, 1000}, dust.mat(mineralSand[0], 20), dust.mat(MT.OREMATS.Magnetite, 7), dust.mat(mineralSand[1], 13), nugget.mat(MT.Au, 1), dustTiny.mat(MT.OREMATS.Ferrovanadium, 1), dustTiny.mat(MT.TiO2, 1));
-		}
-
-		// Wrought Iron
-		RM.Anvil.addRecipe2(false, 64, 192, scrapGt.mat(MTx.SpongeIron, 9), scrapGt.mat(MTx.SpongeIron, 9), ingot.mat(MT.WroughtIron, 1), scrapGt.mat(MTx.FerrousSlag, 8));
-
-		// Precipitation of Zn, P containing off-gases
-		// Cd is lost when condensing directly
-		RM.Freezer.addRecipe1(true, 16, 16, ST.tag(0), FL.array(MTx.ZnCdVapour.gas(U, true)), ZL_FS, nugget.mat(MT.Zn, 8));
-		RM.Freezer.addRecipe1(true, 16, 16, ST.tag(0), FL.array(MTx.P_CO_Gas.gas(6*U, true)), FL.array(MT.CO.gas(5*U, false)), gem.mat(MT.P, 1));
-		RM.Bath   .addRecipe1(true, 0, 128, ST.tag(0), FL.array(MTx.ZnCdVapour.gas(U, true)), FL.array(MT.Zn.liquid(8*U9, false)));
-		RM.Bath   .addRecipe1(true, 0, 256, ST.tag(0), FL.array(MTx.P_CO_Gas.gas(6*U, true)), FL.array(MT.CO.gas(5*U, false)), gem.mat(MT.P, 1));
-
-		// Acidic leaching for electrowinning
-		RM.Bath.addRecipe1(true, 0, 256, new long[] { 1000 }, dust.mat(MTx.ZnO, 1), MT.H2SO4.liquid(7*U, true), MTx.ZnLeachingSolution.liquid(9*U, false), crushedCentrifugedTiny.mat(MTx.ZRR, 9));
-		RM.Bath.addRecipe1(true, 0, 256, new long[] { 1000 }, dust.mat(MT.OREMATS.Smithsonite, 5), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MTx.ZnLeachingSolution.liquid(9*U, false), MT.CO2.gas(3*U, false)), crushedCentrifugedTiny.mat(MTx.ZRR, 9));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.CdO, 2), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.H2O.liquid(3*U, false)), dust.mat(MTx.CdSO4, 6));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.Cd, 1), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.H.gas(2*U, false)), dust.mat(MTx.CdSO4, 6));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.CdSO4, 6), FL.array(MT.H2S.gas(3*U, true)), FL.array(MT.H2SO4.liquid(7*U, false)), dust.mat(MTx.CdS, 2));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.OREMATS.Garnierite, 1), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.CyanVitriol.liquid(6*U, false), MT.H2O.liquid(3*U, false)));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.CoO, 2), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.RedVitriol.liquid(6*U, false), MT.H2O.liquid(3*U, false)));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.MnO, 1), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.GrayVitriol.liquid(6*U, false), MT.H2O.liquid(3*U, false)));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.MnO2, 1), MT.SO2.gas(3*U, true), MT.GrayVitriol.liquid(6*U, false), NI);
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.OREMATS.Cassiterite, 1), FL.array(MT.HCl.gas(8*U, true)), FL.array(MT.StannicChloride.liquid(5*U, false), MT.H2O.liquid(6*U, false)));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.Fayalite, 7), MT.HCl.gas(8*U, true), MTx.FeCl2Solution.liquid(12*U, false), dust.mat(MT.SiO2, 3));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.Olivine, 7), FL.array(MT.HCl.gas(8*U, true)), FL.array(MTx.FeCl2Solution.liquid(6*U, false), MTx.MgCl2Solution.liquid(6*U, false)), dust.mat(MT.SiO2, 3));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.OREMATS.Malachite, 5), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.BlueVitriol.liquid(6*U, false), MT.H2O.liquid(6*U2, false), MT.CO2.gas(3*U2, false)));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT        .Azurite  , 5), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.BlueVitriol.liquid(6*U, false), MT.H2O.liquid(12*U3, false), MT.CO2.gas(6*U3, false)));
-
-		// Gold Cyanidation
-		RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MT.Au, 2), FL.array(MTx.NaCNSolution.liquid(24*U, true), MT.O.gas(U, true)), FL.array(MTx.NaAuC2N2.liquid(12*U, false), MTx.NaOHSolution.liquid(12*U, false)));
-		RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MT.Au, 2), FL.array(MTx.KCNSolution.liquid(24*U, true), MT.O.gas(U, true)), FL.array(MTx.KAuC2N2.liquid(12*U, false), MTx.KOHSolution.liquid(12*U, false)));
-
-		RM.Bath.addRecipe1(true,  0,  256, new long[] {10000, 5000, 5000, 5000, 5000, 5000}, crushedPurified    .mat(MT.Au, 1), FL.array(MTx.NaCNSolution.liquid(6*U, true)), FL.array(MTx.NaAuC2N2.liquid(3*U, false), MTx.NaOHSolution.liquid(3*U, false), MT.H2O.liquid(3*U4, false)), crushedCentrifuged.mat(MT.Au, 1), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2));
-		RM.Bath.addRecipe1(true,  0,  256, new long[] {10000, 5000, 5000, 5000, 5000, 5000}, crushedPurifiedTiny.mat(MT.Au, 9), FL.array(MTx.NaCNSolution.liquid(6*U, true)), FL.array(MTx.NaAuC2N2.liquid(3*U, false), MTx.NaOHSolution.liquid(3*U, false), MT.H2O.liquid(3*U4, false)), crushedCentrifuged.mat(MT.Au, 1), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2));
-		RM.Bath.addRecipe1(true,  0,  256, new long[] {10000, 5000, 5000, 5000, 5000, 5000}, crushedPurified    .mat(MT.Au, 1), FL.array(MTx.KCNSolution .liquid(6*U, true)), FL.array(MTx.KAuC2N2 .liquid(3*U, false), MTx.KOHSolution .liquid(3*U, false), MT.H2O.liquid(3*U4, false)), crushedCentrifuged.mat(MT.Au, 1), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2));
-		RM.Bath.addRecipe1(true,  0,  256, new long[] {10000, 5000, 5000, 5000, 5000, 5000}, crushedPurifiedTiny.mat(MT.Au, 9), FL.array(MTx.KCNSolution .liquid(6*U, true)), FL.array(MTx.KAuC2N2 .liquid(3*U, false), MTx.KOHSolution .liquid(3*U, false), MT.H2O.liquid(3*U4, false)), crushedCentrifuged.mat(MT.Au, 1), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2));
-
-		for (FluidStack water : FL.waters(6000)) {
-			RM.Electrolyzer.addRecipe1(true, 32, 64, ST.tag(0), FL.array(MTx.NaAuC2N2.liquid(6 * U, true), water), FL.array(MTx.HCN.gas(6 * U, false), MT.H.gas(U, false), MT.O.gas(U, false)), dust.mat(MT.Au, 1), dust.mat(MT.NaOH, 3));
-			RM.Electrolyzer.addRecipe1(true, 32, 64, ST.tag(0), FL.array(MTx.KAuC2N2.liquid(6 * U, true), water), FL.array(MTx.HCN.gas(6 * U, false), MT.H.gas(U, false), MT.O.gas(U, false)), dust.mat(MT.Au, 1), dust.mat(MT.KOH, 3));
-		}
-
-		// Reduction of As, Sb with Fe
-		RM.Mixer.addRecipe2(true, 16, 64, dust.mat(MTx.As2O3, 5), dust.mat(MT.Fe, 2), ZL_FS, FL.array(MT.As.gas(2*U, false)), dust.mat(MT.Fe2O3, 5));
-		RM.Mixer.addRecipe2(true, 16, 64, dust.mat(MT.OREMATS.Realgar, 2), dust.mat(MT.Fe, 1), ZL_FS, FL.array(MT.As.gas(U, false)), dust.mat(MTx.FeS, 2));
-		RM.Mixer.addRecipe2(true, 16, 64, dust.mat(MT.OREMATS.Stibnite, 5), dust.mat(MT.Fe, 3), ZL_FS, FL.array(MT.Sb.liquid(2*U, false)), dust.mat(MTx.FeS, 6));
-
-		// Ba, Sr chemistry
-		for (OreDictMaterial coal : ANY.Coal.mToThis) if (coal != MT.Graphene) {
-			RM.BurnMixer.addRecipe2(true, 16, 32, dust.mat(MT.OREMATS.Barite, 6), dust.mat(coal, 2), NF, MT.CO2.gas(6*U, false), dust.mat(MTx.BaS, 1));
-			RM.BurnMixer.addRecipe2(true, 16, 32, dust.mat(MT.OREMATS.Celestine, 6), dust.mat(coal, 2), NF, MT.CO2.gas(6*U, false), dust.mat(MTx.SrS, 1));
-		}
-		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MTx.BaS, 1), MT.NitricAcid.liquid(10*U, true), MT.H2S.gas(3*U, false), dust.mat(MTx.BaNO3, 1));
-		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MTx.BaS, 1), MT.HCl.gas(4*U, true), MT.H2S.gas(3*U, false), dust.mat(MTx.BaCl2, 1));
-		for (FluidStack water : FL.waters(3000)) {
-			RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MTx.BaS, 1), FL.array(water, MT.CO2.gas(3 * U, true)), FL.array(MT.H2S.gas(3 * U, false)), dust.mat(MTx.BaCO3, 1));
-			RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MTx.SrS, 1), FL.array(water, MT.CO2.gas(3 * U, true)), FL.array(MT.H2S.gas(3 * U, false)), dust.mat(MTx.SrCO3, 1));
-		}
-		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MTx.BaCO3, 1), FL.array(MT.HCl.gas(4*U, true)), FL.array(MT.H2O.liquid(3*U, false), MT.CO2.gas(3*U, false)), dust.mat(MTx.BaCl2, 1));
-		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MTx.BaO, 3), MT.Al.liquid(2*U, true), MT.Ba.liquid(3*U, false), dust.mat(MT.Al2O3, 5));
-		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MTx.SrO, 3), MT.Al.liquid(2*U, true), MT.Sr.liquid(3*U, false), dust.mat(MT.Al2O3, 5));
-
-		// Carbonates, Acetates
-		for (FluidStack water : FL.waters(3000)) {
-			RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MT.Na2CO3, 6), FL.array(MT.GrayVitriol.liquid(6*U, true), water), FL.array(MTx.Na2SO4Solution.liquid(10 * U, false)), dust.mat(MTx.MnCO3, 2));
-			RM.Mixer.addRecipe1(true, 16, 32, dust.mat(MTx.MnCO3, 2), FL.array(MTx.AceticAcid.liquid(2*U, true), FL.mul(water, 3)), FL.array(MT.CO2.gas(3*U, false)), dust.mat(MTx.MnOAc2, 5));
-			RM.Mixer.addRecipe1(true, 16, 32, dust.mat(MTx.CoO, 2), FL.array(MTx.AceticAcid.liquid(2*U, true), FL.mul(water, 3)), ZL_FS, dust.mat(MTx.CoOAc2, 5));
-		}
-		RM.Mixer.addRecipe0(true, 16, 64, FL.array(MT.GrayVitriol.liquid(6 * U, true), MTx.Na2CO3Solution.liquid(9*U, true)), FL.array(MTx.Na2SO4Solution.liquid(10 * U, false)), dust.mat(MTx.MnCO3, 2));
-
-		// Metal oxides from thermal decomposition
-		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.BaCO3, 1), NF, MT.CO2.gas(3*U, false), dust.mat(MTx.BaO, 1));
-		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.BaNO3, 1), ZL_FS, FL.array(MT.NO2.gas(6*U, false), MT.O.gas(U, false)), dust.mat(MTx.BaO, 1));
-		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.SrCO3, 1), NF, MT.CO2.gas(3*U, false), dust.mat(MTx.SrO, 1));
-		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.MnCO3, 2), NF, MT.CO2.gas(3*U, false), dust.mat(MTx.MnO, 1));
-		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.FeCO3, 2), NF, MT.CO2.gas(3*U, false), dust.mat(MTx.FeO, 2));
-		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.Co3O4, 7), NF, MT.O.gas(U, false), dust.mat(MTx.CoO, 6));
-		RMx.Thermolysis.addRecipe0(true, 16, 512, FL.array(MT.GreenVitriol.liquid(12*U, true)), FL.array(MT.SO2.gas(3*U, false), MT.SO3.gas(4*U, false)), dust.mat(MT.Fe2O3, 5));
-		RMx.Thermolysis.addRecipe0(true, 16, 256, FL.array(MT.PinkVitriol.liquid(6*U, true)), FL.array(MT.SO2.gas(3*U, false), MT.O.gas(U, false)), dust.mat(MTx.MgO, 2));
-		RMx.Thermolysis.addRecipe1(true, 16, 128, dust.mat(MTx.HgO, 1), ZL_FS, FL.array(MT.Hg.liquid(U2, false), MT.O.gas(U2, false)));
-
-		// Bayer waste products processing
-		RM.Centrifuge.addRecipe1(true, 16, 256, new long[] {10000, 3000, 2000, 1000, 1000, 500, 50}, dust.mat(MTx.RedMud, 1), dustTiny.mat(MT.Fe2O3, 9), dustTiny.mat(MT.Sodalite, 9), dustTiny.mat(MT.OREMATS.Wollastonite, 9), dustTiny.mat(MT.TiO2, 9), dustTiny.mat(MT.AlO3H3, 9), dustTiny.mat(MTx.Sc2O3, 9));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.Sc2O3, 5), MT.HF.gas(12*U, true), MT.H2O.liquid(9*U, false), dust.mat(MTx.ScF3, 8));
-
-		RM.Drying.addRecipe0(true, 16, 6000, MTx.BayerLiquor.liquid(6*U, true), FL.DistW.make(3000), dust.mat(MT.NaOH, 3));
-		RM.Electrolyzer.addRecipe1(true, 64, 128, new long[] {10000, 2000}, ST.tag(1), FL.array(MTx.BayerLiquor.liquid(6*U, true), MT.Hg.liquid(9*U8, true)), FL.array(MTx.GaAmalgam.liquid(10*U8, false), MT.H.gas(U2, false), FL.Water.make(2250)), dust.mat(MT.NaOH, 3), dustSmall.mat(MT.V2O5, 7));
-
-		for (FluidStack water : FL.waters(1500)) {
-			RM.Mixer.addRecipe0(true, 16, 192, FL.array(MTx.GaAmalgam.liquid(10 * U, true), MTx.NaOHSolution.liquid(6 * U, true), water, FL.Oxygen.make(1500)), FL.array(MT.Hg.liquid(9 * U, false)), dust.mat(MTx.NaGaOH4, 10));
-			RM.Mixer.addRecipe1(true, 16, 192, dust.mat(MT.NaOH, 3), FL.array(MTx.GaAmalgam.liquid(10 * U, true), FL.mul(water, 3), FL.Oxygen.make(1500)), FL.array(MT.Hg.liquid(9 * U, false)), dust.mat(MTx.NaGaOH4, 10));
-		}
-		RM.Electrolyzer.addRecipe2(true, 64, 512, ST.tag(1), dust.mat(MTx.NaGaOH4, 10), ZL_FS, FL.array(FL.Water.make(1500), FL.Oxygen.make(1500), MTx.NaOHSolution.liquid(6*U, false)), dust.mat(MT.Ga, 1));
-		RM.Bath.addRecipe1(true, 0, 100, dust.mat(MTx.NaGaOH4, 20), MT.HCl.gas(4*U, true), FL.Saltwater.make(16000), dust.mat(MTx.Ga2O3, 5));
-		RM.Roasting.addRecipe1(true, 16, 64, dust.mat(MT.Ga, 2), MT.O.gas(3*U, true), NF, dust.mat(MTx.Ga2O3, 5));
-
-		// Zn byproducts
-		RM.Bath.addRecipe1(true, 0, 256  , dustTiny.mat(MT.Zn, 1), FL.array(MTx.ZnLeachingSolution.liquid(9  *U, true)), FL.array(MT.WhiteVitriol.liquid(6  *U, false), MT.H2O.liquid(3  *U, false)), dustTiny.mat(MT.Cd, 1));
-		RM.Bath.addRecipe1(true, 0, 256*9, dust    .mat(MT.Zn, 1), FL.array(MTx.ZnLeachingSolution.liquid(9*9*U, true)), FL.array(MT.WhiteVitriol.liquid(6*9*U, false), MT.H2O.liquid(3*9*U, false)), dust    .mat(MT.Cd, 1));
-		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MTx.ZnSlag, 1), MT.H2SO4.liquid(8*U, true), MTx.GeGaInSulfateSolution.liquid(7*U, false), dust.mat(MT.SiO2, 1), dust.mat(MT.CaSO4, 1));
-		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MTx.ZRR, 1), MT.H2SO4.liquid(8*U, true), MTx.GeGaInSulfateSolution.liquid(7*U, false), dust.mat(MTx.Tl2SO4, 1));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.TannicAcid, 1), MTx.GeGaInSulfateSolution.liquid(7*U, true), MTx.GaInSulfateSolution.liquid(7*U, false), dust.mat(MTx.GeTannate, 1));
-
-		for (FluidStack water : FL.waters(1000)) {
-			RM.Electrolyzer.addRecipe1(true, 64, 64, dust.mat(MTx.Tl2SO4, 7), FL.array(FL.mul(water, 3)), FL.array(MT.H2SO4.liquid(7 * U, false), MT.O.gas(U, false)), dust.mat(MT.Tl, 2));
-			RM.Bath.addRecipe1(true, 0, 512, dust.mat(MTx.GeTannate, 1), FL.mul(water, 2), MTx.Tannin.liquid(2 * U, false), dust.mat(MTx.GeO2, 1));
-		}
-		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MT.NaOH, 2*3), MTx.GaInSulfateSolution.liquid(7*U, true), MTx.GaOHNa2SO4Solution.liquid(11*U, false), dust.mat(MTx.InO3H3, 2), dustTiny.mat(MTx.InO3H3, 3));
-		RM.Drying.addRecipe1(true, 16, 18000, dust.mat(MTx.InO3H3, 14), NF, FL.DistW.make(9000), dust.mat(MTx.In2O3, 5));
-		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.NaOH, 1), MTx.GaOHNa2SO4Solution.liquid(11*U, true), MTx.Na2SO4Solution.liquid(10*U, false), dust.mat(MTx.NaGaOH4, 3), dustTiny.mat(MTx.NaGaOH4, 3));
-
-		// Coal Ash byproducts
-		RM.MagneticSeparator.addRecipe1(true, 16, 144, new long[]{ 10000, 500, 500, 500, 500, 500 }, dust.mat(MT.DarkAsh, 1), dustSmall.mat(MTx.CoalAshNonmagResidue, 3), dustSmall.mat(MT.OREMATS.Magnetite, 4), dustSmall.mat(MT.OREMATS.Ilmenite, 4), dustSmall.mat(MT.ClayRed, 4), dustSmall.mat(MT.ClayBrown, 4), dustSmall.mat(MT.Bentonite, 4));
-		RM.Bath.addRecipe1(true, 0, 64, new long[]{ 2500, 2500, 2500 }, dust     .mat(MTx.CoalAshNonmagResidue, 3), MT.H2SO4.liquid(7*U , true), MTx.CoalAshLeachingSolution.liquid(8*U , false), dustSmall.mat(MT.OREMATS.Wollastonite, 12), dustSmall.mat(MT.SiO2, 6), dustSmall.mat(MT.C, 6));
-		RM.Bath.addRecipe1(true, 0, 64, new long[]{ 625 , 625 , 625  }, dustSmall.mat(MTx.CoalAshNonmagResidue, 3), MT.H2SO4.liquid(7*U4, true), MTx.CoalAshLeachingSolution.liquid(8*U4, false), dustSmall.mat(MT.OREMATS.Wollastonite, 12), dustSmall.mat(MT.SiO2, 6), dustSmall.mat(MT.C, 6));
-		// 1/4 Ge(SO4)2 + 2/4 H2C2O4 -> 1/4 Ge(C2O4)2 + 2/4 H2SO4
-		RM.Bath.addRecipe1(true, 0, 1080, OM.dust(MTx.OxalicAcid, 4*8*U), FL.array(MTx.CoalAshLeachingSolution.liquid(216*U, true)), FL.array(MT.VitriolOfClay.liquid(7*17*U, false), MT.H2O.liquid(21*3*U, false), MTx.DiluteH2SO4.liquid(4*10*U, false)), OM.dust(MTx.GeOxalate, 2*13*U));
-		RMx.Thermolysis.addRecipe1(true, 16, 64, dust.mat(MTx.GeOxalate, 13), ZL_FS, FL.array(MT.CO.gas(4*U, false), MT.CO2.gas(6*U, false)), dust.mat(MTx.GeO2, 3));
-		RMx.Thermolysis.addRecipe1(true, 16, 16, dustSmall.mat(MTx.GeOxalate, 13), ZL_FS, FL.array(MT.CO.gas(U, false), MT.CO2.gas(6*U4, false)), dustSmall.mat(MTx.GeO2, 3));
-
-		// GeO2 reduction in mixer
-		RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MTx.GeO2, 3), MT.H.gas(4*U, true), MT.H2O.liquid(6*U, false), dust.mat(MT.Ge, 1));
-
-		// Pollucite, Lepidolite
-		for (FluidStack water : FL.waters(3000))
-			RM.Bath.addRecipeX(true, 0, 520, ST.array(dust.mat(MT.OREMATS.Pollucite, 26), dust.mat(MTx.CaO, 8), dust.mat(MT.CaCl2, 3)), water, MTx.CsRbClSolution.liquid(5 * U, false), dust.mat(MT.OREMATS.Wollastonite, 20), dust.mat(MT.Al2O3, 5));
-		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MT.OREMATS.Lepidolite, 21), MT.H2SO4.liquid(21*U, true), MTx.LepidoliteLeachingSolution.liquid(28*U, false), dust.mat(MT.SiO2, 12));
-		RM.Bath.addRecipe1(true, 0, 128, dust.mat(MT.KOH, 9), MTx.LepidoliteLeachingSolution.liquid(28*U, true), MTx.LiKRbSulfateSolution.liquid(30*U, false), dust.mat(MT.AlO3H3, 7));
-
-		RM.Bath.addRecipe1(true, 0, 500, OPx.cationXResin.mat(MT.H, 6), FL.array(MTx.CsRbClSolution.liquid(30*U, true)), FL.array(MTx.ConcHCl.liquid(30*U, false)), OPx.cationXResin.mat(MT.Cs, 5), OPx.cationXResin.mat(MT.Rb, 1));
-		RM.Bath.addRecipe1(true, 0, 900, OPx.cationXResin.mat(MT.H, 12), MTx.LiKRbSulfateSolution.liquid(60*U, true), MTx.DiluteH2SO4.liquid(60*U, false), OPx.cationXResin.mat(MT.K, 8), OPx.cationXResin.mat(MT.Li, 2), OPx.cationXResin.mat(MT.Rb, 2));
-
-		// Sintering dusts into chunks
-		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dust,      1, NF, 16, 0, 0, NF, ingot , 1, ST.tag(1), NI, true, false, false, lowHeatSintering));
-		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dustSmall, 1, NF, 16, 0, 0, NF, chunk , 1, ST.tag(1), NI, true, false, false, lowHeatSintering));
-		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dustTiny,  1, NF, 16, 0, 0, NF, nugget, 1, ST.tag(1), NI, true, false, false, lowHeatSintering));
-		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dust,      1, NF, 96, 0, 0, NF, ingot , 1, ST.tag(1), NI, true, false, false, highHeatSintering));
-		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dustSmall, 1, NF, 96, 0, 0, NF, chunk , 1, ST.tag(1), NI, true, false, false, highHeatSintering));
-		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dustTiny,  1, NF, 96, 0, 0, NF, nugget, 1, ST.tag(1), NI, true, false, false, highHeatSintering));
-
-		// misc sintering
-		RMx.Sintering.addRecipeX(true, 16, 64  , ST.array(ST.tag(2), dust.mat(MTx.CoO, 2), dust.mat(MT.Al2O3, 5)), dust.mat(MTx.CobaltBlue, 7));
-		RMx.Sintering.addRecipeX(true, 96, 2048, ST.array(ST.tag(2), dust.mat(MT.Ad, 3), dust.mat(MT.Vb, 1)), ingot.mat(MT.Vibramantium, 4));
-
-		// Sintered carbides and limonite to hematite
-		for (ItemStack coal : ST.array(dust.mat(MT.PetCoke, 1), dust.mat(MT.LigniteCoke, 3),  dust.mat(MT.CoalCoke, 1), dust.mat(MT.C, 1) )) {
-			RMx.Sintering.addRecipeX(true, 96, 334, ST.array(ST.tag(2), dust.mat(MT.W, 1), ST.copy(coal)), ingot.mat(MT.TungstenCarbide, 2));
-			RMx.Sintering.addRecipeX(true, 96, 1400, ST.array(ST.tag(3), dust.mat(MT.Ta, 4), dust.mat(MT.Hf, 1), ST.mul(5, coal)), ingot.mat(MT.Ta4HfC5, 10));
-			RMx.Sintering.addRecipeX(true, 96, 1746, ST.array(ST.tag(3), dust.mat(MT.Ke, 6), dust.mat(MT.Nq, 2), ST.mul(1, coal)), ingot.mat(MT.Trinaquadalloy, 9));
-		}
-
-		// mixing from/to molten ferrochrome and steel
-		for (String iron : new String[] {"molten.iron", "molten.wroughtiron", "molten.meteoriciron", "molten.steel"}) {
-			mix(iron, 1, "molten.gold", 1, "molten.angmallen", 2);
-			mix(iron, 1, "molten.tin", 1,"molten.tinalloy", 2);
-			mix(iron, 2, "molten.nickel", 1, "molten.invar", 3);
-			mix(iron, 1, "molten.chromium", 2, "molten.ferrochrome", 3);
-			mix(iron, 1, "molten.chromium", 1, "molten.aluminium" , 1, "molten.kanthal", 3);
-			mix(iron, 1, "molten.ferrochrome", 3, "molten.aluminium" , 2, "molten.kanthal", 6);
-		}
-
-		// DRI and Fe3C
-		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(0), dust.mat(MT.Fe2O3, 5), FL.array(MT.CO .gas(8  * 2 * U25 , true), MT.H.gas(73  * 2 * U25 , true)), FL.array(MT.H2O.liquid(73  * 3 * U25 , false)), dust.mat(MTx.SpongeIron, 3));
-		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(1), dust.mat(MT.Fe2O3, 5), FL.array(MT.CO .gas(81 * 2 * U100, true), MT.H.gas(243 * 2 * U100, true)), FL.array(MT.H2O.liquid(243 * 3 * U100, false), MT.CO2.gas(49 * 3 * U100, false)), dust.mat(MTx.SpongeIron, 3));
-		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(2), dust.mat(MT.Fe2O3, 5), FL.array(MT.CO .gas(81 * 2 * U50 , true), MT.H.gas(81  * 2 * U50 , true)), FL.array(MT.H2O.liquid(81  * 3 * U50 , false), MT.CO2.gas(65 * 3 * U50 , false)), dust.mat(MTx.SpongeIron, 3));
-		RMx.DirectReduction.addRecipe2(true, 64, 32, ST.tag(3), dust.mat(MT.Fe2O3, 5), FL.array(MT.CH4.gas(8  *     U15 , true), MT.H.gas(23  * 2 * U15 , true)), FL.array(MT.H2O.liquid(39  * 3 * U15 , false)), dust.mat(MTx.ImpureCementite, 3));
-
-		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(0), dust.mat(MTx.FeO , 4), FL.array(MT.CO .gas(8  * 2 * U25 , true), MT.H.gas(48  * 2 * U25 , true)), FL.array(MT.H2O.liquid(63  * 3 * U25 , false)), dust.mat(MTx.SpongeIron, 3));
-		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(1), dust.mat(MTx.FeO , 4), FL.array(MT.CO .gas(14 * 2 * U25 , true), MT.H.gas(42  * 2 * U25 , true)), FL.array(MT.H2O.liquid(42  * 3 * U25 , false), MT.CO2.gas(6  * 3 * U25 , false)), dust.mat(MTx.SpongeIron, 3));
-		RMx.DirectReduction.addRecipe2(true, 64, 64, ST.tag(2), dust.mat(MTx.FeO , 4), FL.array(MT.CO .gas(28 * 2 * U25 , true), MT.H.gas(28  * 2 * U25 , true)), FL.array(MT.H2O.liquid(28  * 3 * U25 , false), MT.CO2.gas(20 * 3 * U25 , false)), dust.mat(MTx.SpongeIron, 3));
-		RMx.DirectReduction.addRecipe2(true, 64, 32, ST.tag(3), dust.mat(MTx.FeO , 4), FL.array(MT.CH4.gas(8  *     U15 , true), MT.H.gas(8   * 2 * U15 , true)), FL.array(MT.H2O.liquid(24  * 3 * U15 , false)), dust.mat(MTx.ImpureCementite, 3));
-
-		for(OreDictMaterial limonite : new OreDictMaterial[] {MT.OREMATS.BrownLimonite, MT.OREMATS.YellowLimonite }) {
-			RMx.DirectReduction.addRecipe2(true, 64, 96, ST.tag(0), dust.mat(limonite, 8), FL.array(MT.CO .gas(8  * 2 * U25 , true), MT.H.gas(73  * 2 * U25 , true)), FL.array(MT.H2O.liquid(73  * 3 * U25  + 3 * U, false)), dust.mat(MTx.SpongeIron, 3));
-			RMx.DirectReduction.addRecipe2(true, 64, 96, ST.tag(1), dust.mat(limonite, 8), FL.array(MT.CO .gas(81 * 2 * U100, true), MT.H.gas(243 * 2 * U100, true)), FL.array(MT.H2O.liquid(243 * 3 * U100 + 3 * U, false), MT.CO2.gas(49 * 3 * U100, false)), dust.mat(MTx.SpongeIron, 3));
-			RMx.DirectReduction.addRecipe2(true, 64, 96, ST.tag(2), dust.mat(limonite, 8), FL.array(MT.CO .gas(81 * 2 * U50 , true), MT.H.gas(81  * 2 * U50 , true)), FL.array(MT.H2O.liquid(81  * 3 * U50  + 3 * U, false), MT.CO2.gas(65 * 3 * U50 , false)), dust.mat(MTx.SpongeIron, 3));
-			RMx.DirectReduction.addRecipe2(true, 64, 48, ST.tag(3), dust.mat(limonite, 8), FL.array(MT.CH4.gas(8  *     U15 , true), MT.H.gas(23  * 2 * U15 , true)), FL.array(MT.H2O.liquid(39  * 3 * U15  + 3 * U, false)), dust.mat(MTx.ImpureCementite, 3));
-		}
-
-		RMx.DirectReduction.addRecipe2(true, 64, 64*3, ST.tag(0), dust.mat(MT.OREMATS.Magnetite, 14), FL.array(MT.CO .gas(24  * 2 * U25 , true), MT.H.gas(254 * 2 * U25 , true)), FL.array(MT.H2O.liquid(254 * 3 * U25 , false)), dust.mat(MTx.SpongeIron, 9));
-		RMx.DirectReduction.addRecipe2(true, 64, 64*3, ST.tag(1), dust.mat(MT.OREMATS.Magnetite, 14), FL.array(MT.CO .gas(218 * 2 * U100, true), MT.H.gas(654 * 2 * U100, true)), FL.array(MT.H2O.liquid(654 * 3 * U100, false), MT.CO2.gas(122 * 3 * U100, false)), dust.mat(MTx.SpongeIron, 9));
-		RMx.DirectReduction.addRecipe2(true, 64, 64*3, ST.tag(2), dust.mat(MT.OREMATS.Magnetite, 14), FL.array(MT.CO .gas(218 * 2 * U50 , true), MT.H.gas(218 * 2 * U50 , true)), FL.array(MT.H2O.liquid(218 * 3 * U50 , false), MT.CO2.gas(170 * 3 * U50 , false)), dust.mat(MTx.SpongeIron, 9));
-		RMx.DirectReduction.addRecipe2(true, 64, 32*3, ST.tag(3), dust.mat(MT.OREMATS.Magnetite, 14), FL.array(MT.CH4.gas(8   *     U5  , true), MT.H.gas(18  * 2 * U5  , true)), FL.array(MT.H2O.liquid(34  * 3 * U5  , false)), dust.mat(MTx.ImpureCementite, 9));
-
-		// Misc direct reduction
-		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.PbO  , 1), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Pb, 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MT .MnO2 , 1), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MTx.MnO, 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.GeO2 , 3), MT.H.gas(4*U, true), MT.H2O.liquid(6*U, false), dust.mat(MT.Ge, 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.In2O3, 5), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.In, 2));
-		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.Sb2O3, 5), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.Sb, 2));
-		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.Bi2O3, 5), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.Bi, 2));
-		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.BiCl3, 4), MT.H.gas(3*U, true), MT.HCl.gas   (6*U, false), dust.mat(MT.Bi, 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MT.WO3   , 4), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.W , 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.MoO3 , 4), MT.H.gas(6*U, true), MT.H2O.liquid(9*U, false), dust.mat(MT.Mo, 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.HgO  , 2), MT.H.gas(2*U, true), FL.array(MT.H2O.liquid(3*U, false), MT.Hg.liquid(U, false)));
-		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.CdO  , 2), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Cd, 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.CoO  , 2), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Co, 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MTx.Co3O4, 7), MT.H.gas(8*U, true), MT.H2O.liquid(12*U, false), dust.mat(MT.Co, 3));
-		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MT.OREMATS.Garnierite, 1), MT.H.gas(2*U, true), MT.H2O.liquid(3*U, false), dust.mat(MT.Ni, 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 128, dust.mat(MT.OREMATS.Cassiterite, 1), MT.H.gas(4*U, true), MT.H2O.liquid(6*U, false), dust.mat(MT.Sn, 1));
-		RMx.DirectReduction.addRecipe1(true, 16, 64 , dust.mat(MTx.NH4ReO4, 6), FL.array(MT.H.gas(7*U, true)), FL.array(MT.H2O.liquid(12*U, false), MT.NH3.gas(U, false)), dust.mat(MT.Re, 1));
-
-
-		RM.Compressor.addRecipe1(true, 16, 32, dust.mat(MTx.SpongeIron, 1), ingot.mat(MTx.HBI, 1));
-
-		// Aluminothermic reduction
-		RMx.Thermite.addRecipe(0, 10, OMx.stacks(MT.Al, 10*U, MT .V2O5 , 21*U), 600, OM.stack(MT.V , 6*U), OM.stack(MT.Al2O3, 25*U));
-		RMx.Thermite.addRecipe(0, 10, OMx.stacks(MT.Al, 10*U, MT .Nb2O5, 21*U), 600, OM.stack(MT.Nb, 6*U), OM.stack(MT.Al2O3, 25*U));
-		RMx.Thermite.addRecipe(0, 10, OMx.stacks(MT.Al, 10*U, MT .Ta2O5, 21*U), 600, OM.stack(MT.Ta, 6*U), OM.stack(MT.Al2O3, 25*U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Cr2O3, 5 *U), 600, OM.stack(MT.Cr, 2*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.MoO3 , 4 *U), 600, OM.stack(MT.Mo,   U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT .WO3  , 4 *U), 600, OM.stack(MT.W ,   U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MT .MnO2 , 3 *U), 600, OM.stack(MT.Mn, 3*U), OM.stack(MT.Al2O3, 10*U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.MnO  , 3 *U), 600, OM.stack(MT.Mn, 3*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT .Fe2O3, 5 *U), 600, OM.stack(MT.Fe, 2*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 8 , OMx.stacks(MT.Al, 8 *U, MT.OREMATS.Magnetite, 21*U), 600, OM.stack(MT.Fe, 9*U), OM.stack(MT.Al2O3, 20*U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.FeO  , 6 *U), 600, OM.stack(MT.Fe, 3*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 8 , OMx.stacks(MT.Al, 8 *U, MTx.Co3O4, 21*U), 600, OM.stack(MT.Co, 9*U), OM.stack(MT.Al2O3, 20*U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.CoO  , 6 *U), 600, OM.stack(MT.Co, 3*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.BaO  , 3 *U), 600, OM.stack(MT.Ba, 3*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.SrO  , 3 *U), 600, OM.stack(MT.Sr, 3*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT .Li2O , 9 *U), 600, OM.stack(MT.Li, 6*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MT .SiO2 , 9 *U), 600, OM.stack(MT.Si, 3*U), OM.stack(MT.Al2O3, 10*U));
-		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MTx.GeO2 , 9 *U), 600, OM.stack(MT.Ge, 3*U), OM.stack(MT.Al2O3, 10*U));
-		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MT.OREMATS.Cassiterite, 3*U), 600, OM.stack(MT.Sn, 3*U), OM.stack(MT.Al2O3, 10*U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT.OREMATS.Garnierite , 3*U), 600, OM.stack(MT.Ni, 3*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.CuO  , 3 *U), 600, OM.stack(MT.Cu, 3*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.PbO  , 3 *U), 600, OM.stack(MT.Pb, 3*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Sb2O3, 5 *U), 600, OM.stack(MT.Sb, 2*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Bi2O3, 5 *U), 600, OM.stack(MT.Bi, 2*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.In2O3, 5 *U), 600, OM.stack(MT.In, 2*U), OM.stack(MT.Al2O3, 5 *U));
-		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Ga2O3, 5 *U), 600, OM.stack(MT.Ga, 2*U), OM.stack(MT.Al2O3, 5 *U));
-
-		// Calcinothermic reduction
-		RMx.Thermite.addRecipe(0, 5, OMx.stacks(MT.Ca, 5*U, MT .V2O5 , 7*U), 600, OM.stack(MT.V , 2*U), OM.stack(MTx.CaO, 10*U));
-		RMx.Thermite.addRecipe(0, 5, OMx.stacks(MT.Ca, 5*U, MT .Nb2O5, 7*U), 600, OM.stack(MT.Nb, 2*U), OM.stack(MTx.CaO, 10*U));
-		RMx.Thermite.addRecipe(0, 5, OMx.stacks(MT.Ca, 5*U, MT .Ta2O5, 7*U), 600, OM.stack(MT.Ta, 2*U), OM.stack(MTx.CaO, 10*U));
-		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Cr2O3, 5*U), 600, OM.stack(MT.Cr, 2*U), OM.stack(MTx.CaO, 6 *U));
-		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.MoO3 , 4*U), 600, OM.stack(MT.Mo,   U), OM.stack(MTx.CaO, 6 *U));
-		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MT .WO3  , 4*U), 600, OM.stack(MT.W ,   U), OM.stack(MTx.CaO, 6 *U));
-		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MT .MnO2 , U  ), 600, OM.stack(MT.Mn,   U), OM.stack(MTx.CaO, 4 *U));
-		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.MnO  , U  ), 600, OM.stack(MT.Mn,   U), OM.stack(MTx.CaO, 2 *U));
-		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MT .Fe2O3, 5*U), 600, OM.stack(MT.Fe, 2*U), OM.stack(MTx.CaO, 6 *U));
-		RMx.Thermite.addRecipe(0, 4, OMx.stacks(MT.Ca, 4*U, MT.OREMATS.Magnetite, 7*U), 600, OM.stack(MT.Fe, 3*U), OM.stack(MTx.CaO, 8*U));
-		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, U  , MTx.FeO  , 2*U), 600, OM.stack(MT.Fe,   U), OM.stack(MTx.CaO, 2 *U));
-		RMx.Thermite.addRecipe(0, 4, OMx.stacks(MT.Ca, 4*U, MTx.Co3O4, 7*U), 600, OM.stack(MT.Co, 3*U), OM.stack(MTx.CaO, 8 *U));
-		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.CoO  , 2*U), 600, OM.stack(MT.Co,   U), OM.stack(MTx.CaO, 2 *U));
-		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.BaO  , U  ), 600, OM.stack(MT.Ba,   U), OM.stack(MTx.CaO, 2 *U));
-		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.SrO  , U  ), 600, OM.stack(MT.Sr,   U), OM.stack(MTx.CaO, 2 *U));
-		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MT .SiO2 , 3*U), 600, OM.stack(MT.Si,   U), OM.stack(MTx.CaO, 4 *U));
-		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MTx.GeO2 , 3*U), 600, OM.stack(MT.Ge,   U), OM.stack(MTx.CaO, 4 *U));
-		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MT.OREMATS.Cassiterite, U), 600, OM.stack(MT.Sn   , U), OM.stack(MTx.CaO, 4*U));
-		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MT.OREMATS.Garnierite , U), 600, OM.stack(MT.Ni   , U), OM.stack(MTx.CaO, 2*U));
-		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.CuO  , U  ), 600, OM.stack(MT.Cu,   U), OM.stack(MTx.CaO, 2 *U));
-		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.PbO  , U  ), 600, OM.stack(MT.Pb,   U), OM.stack(MTx.CaO, 2 *U));
-		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Sb2O3, 5*U), 600, OM.stack(MT.Sb, 2*U), OM.stack(MTx.CaO, 6 *U));
-		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Bi2O3, 5*U), 600, OM.stack(MT.Bi, 2*U), OM.stack(MTx.CaO, 6 *U));
-		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.In2O3, 5*U), 600, OM.stack(MT.In, 2*U), OM.stack(MTx.CaO, 6 *U));
-		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Ga2O3, 5*U), 600, OM.stack(MT.Ga, 2*U), OM.stack(MTx.CaO, 6 *U));
-		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.ScF3 , 8*U), 600, OM.stack(MT.Sc, 2*U), OM.stack(MT.CaF2, 9 *U));
-		RMx.Thermite.addRecipe(0, 4, OMx.stacks(MT.Ca, 4*U, MT.Adamantine, 7*U), 600, OM.stack(MT.Ad, 3*U), OM.stack(MTx.CaO, 8*U));
-
-		// (Acidic/simple) Bessemer Process
-		RMx.Bessemer.addRecipe(0, 3, OMx.stacks(OM.stack(MT .PigIron          , 12*U), OM.stack(MT.Air, 6*U)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 10*U));
-		RMx.Bessemer.addRecipe(0, 3, OMx.stacks(OM.stack(MT .IronCast         , 12*U), OM.stack(MT.Air, 6*U)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 10*U));
-		RMx.Bessemer.addRecipe(0, 6, OMx.stacks(OM.stack(MTx.Cementite        , 12*U), OM.stack(MT.Air, 9*U)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 10*U));
-		RMx.Bessemer.addRecipe(0, 6, OMx.stacks(OM.stack(MTx.MeteoricCementite, 12*U), OM.stack(MT.Air, 9*U)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 10*U));
-
-		OreDictMaterialStack[][] fluxes = new OreDictMaterialStack[][] {
-				OMx.stacks(MTx.MgO, U, MTx.CaO, U),
-				OMx.stacks(MTx.CalcinedDolomite, 2*U),
-		};
-		for (OreDictMaterialStack[] flux : fluxes) {
-			// Basic Bessemer Process
-			RMx.Bessemer.addRecipe(0, 3, Code.concatArrays(OMx.stacks(OM.stack(MT .PigIron          , 18*U), OM.stack(MT.Air, 9*U)), OMx.mul(2, flux)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 16*U), OM.stack(MTx.ConverterSlag, 4*U));
-			RMx.Bessemer.addRecipe(0, 3, Code.concatArrays(OMx.stacks(OM.stack(MT .IronCast         , 18*U), OM.stack(MT.Air, 6*U)), OMx.mul(2, flux)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 16*U), OM.stack(MTx.ConverterSlag, 4*U));
-			RMx.Bessemer.addRecipe(0, 6, Code.concatArrays(OMx.stacks(OM.stack(MTx.Cementite        , 18*U), OM.stack(MT.Air, 12*U)), OMx.mul(2, flux)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 16*U), OM.stack(MTx.ConverterSlag, 4*U));
-			RMx.Bessemer.addRecipe(0, 6, Code.concatArrays(OMx.stacks(OM.stack(MTx.MeteoricCementite, 18*U), OM.stack(MT.Air, 12*U)), OMx.mul(2, flux)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 16*U), OM.stack(MTx.ConverterSlag, 4*U));
-
-			// Basic Oxygen Process
-			RMx.BOF.addRecipe(0, 4, Code.concatArrays(OMx.stacks(OM.stack(MT .PigIron          , 18*U), OM.stack(MT.O, 4*U)), OMx.mul(2, flux)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 17*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 7*2*U));
-			RMx.BOF.addRecipe(0, 3, Code.concatArrays(OMx.stacks(OM.stack(MT .IronCast         , 18*U), OM.stack(MT.O, 3*U)), OMx.mul(2, flux)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 17*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 9*U));
-			RMx.BOF.addRecipe(0, 6, Code.concatArrays(OMx.stacks(OM.stack(MTx.Cementite        , 18*U), OM.stack(MT.O, 6*U)), OMx.mul(2, flux)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 17*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 10*2*U));
-			RMx.BOF.addRecipe(0, 6, Code.concatArrays(OMx.stacks(OM.stack(MTx.MeteoricCementite, 18*U), OM.stack(MT.O, 6*U)), OMx.mul(2, flux)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 17*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 10*2*U));
-
-			RMx.BOF.addRecipe(0, 4, Code.concatArrays(OMx.stacks(OM.stack(MT .PigIron          , 10*U), OM.stack(MTx.HBI, 15*U), OM.stack(MT.O, 4*U)), OMx.mul(2, flux)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 24*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 23*2*U5));
-			RMx.BOF.addRecipe(0, 3, Code.concatArrays(OMx.stacks(OM.stack(MT .IronCast         , 10*U), OM.stack(MTx.HBI, 15*U), OM.stack(MT.O, 3*U)), OMx.mul(2, flux)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 24*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 2*2*U+8*2*U5));
-			RMx.BOF.addRecipe(0, 5, Code.concatArrays(OMx.stacks(OM.stack(MTx.Cementite        , 10*U), OM.stack(MTx.HBI, 15*U), OM.stack(MT.O, 6*U)), OMx.mul(2, flux)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 24*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 5*2*U+8*2*U5));
-			RMx.BOF.addRecipe(0, 5, Code.concatArrays(OMx.stacks(OM.stack(MTx.MeteoricCementite, 10*U), OM.stack(MTx.HBI, 15*U), OM.stack(MT.O, 6*U)), OMx.mul(2, flux)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 24*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 5*2*U+8*2*U5));
-		}
-
-		// Vanadium slag route: 2 (Fe5C)6V2 + 19 O -> 58 Fe (steel) + 2 FeV2O4 + 11 CO (the remaining C stays in the steel)
-		RMx.Bessemer.addRecipe(0, 15, OMx.stacks(MTx.VPigIron, 64*U, MT.Air, 42*U), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 50*U), OM.stack(MTx.Coulsonite, 14*U)); // like for pig iron, 1/6 of the Fe is lost
-		RMx.BOF     .addRecipe(0, 14, OMx.stacks(MTx.VPigIron, 64*U, MT.O  , 19*U), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 58*U), OM.stack(MTx.Coulsonite, 14*U), OM.stack(MT.CO, 11*2*U));
-
-		// Silicothermic reduction to FeV: 2 V2O5 + 5 Fe3Si + 5 CaO -> 4 FeV + 11 Fe (steel) + 5 CaSiO3
-		// Leftover steel in the vessel alloys with the next Fe3Si into Electrical Steel, so that has to work too: 2 V2O5 + 5 Fe15Si + 5 CaO -> 4 FeV + 71 Fe (steel) + 5 CaSiO3
-		RMx.Thermite.addRecipe(0, OMx.stacks(MT.V2O5, 14*U, MTx.Fe3Si         , 20*U, MTx.CaO, 10*U), 1650+C, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 11*U), OM.stack(MTx.Slag, 25*U));
-		RMx.Thermite.addRecipe(0, OMx.stacks(MT.V2O5, 14*U, MT.ElectricalSteel, 80*U, MTx.CaO, 10*U), 1650+C, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 71*U), OM.stack(MTx.Slag, 25*U));
-
-		// Direct alloying with vanadium slag, bypasses V2O5: 2 FeV2O4 + 4 Fe3Si + 4 CaO -> 4 FeV + 10 Fe (steel) + 4 CaSiO3
-		// In a hot converter, the steel and Fe3Si may alloy into Electrical Steel first: 2 FeV2O4 + 4 Fe15Si + 4 CaO -> 4 FeV + 58 Fe (steel) + 4 CaSiO3
-		RMx.Thermite.addRecipe(0, OMx.stacks(MTx.Coulsonite, 14*U, MTx.Fe3Si         , 16*U, MTx.CaO, 8*U), MT.VanadiumSteel.mMeltingPoint, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 10*U), OM.stack(MTx.Slag, 20*U));
-		RMx.Thermite.addRecipe(0, OMx.stacks(MTx.Coulsonite, 14*U, MT.ElectricalSteel, 64*U, MTx.CaO, 8*U), MT.VanadiumSteel.mMeltingPoint, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 58*U), OM.stack(MTx.Slag, 20*U));
-
-		// Converter slag reprocessing
-		RM.MagneticSeparator.addRecipe1(true, 512, 128, new long[]{500, 1000, 2500, 5000, 400, 400}, dust.mat(MTx.ConverterSlag, 1), dustSmall.mat(MTx.CaO, 4), dustSmall.mat(MTx.MgO, 4), dustSmall.mat(MT.OREMATS.Wollastonite, 4), dustSmall.mat(MTx.FeO, 4), dustSmall.mat(MT.Phosphorus, 4), dustSmall.mat(MTx.MnO, 4));
-		RM.MagneticSeparator.addRecipe1(true, 512, 128, new long[]{100, 1000, 6250, 2500, 75 , 75 }, dust.mat(MTx.DRISlag      , 1), dustSmall.mat(MTx.CaO, 4), dustSmall.mat(MTx.MgO, 4), dustSmall.mat(MT.OREMATS.Wollastonite, 4), dustSmall.mat(MTx.FeO, 4), dustSmall.mat(MT.Phosphorus, 4), dustSmall.mat(MTx.MnO, 4));
-
-		// EAF steelmaking
-		RMx.EAF.addRecipe(0, 15, OMx.stacks(MTx.ImpureCementite, 75*U, MT.O, U*15, MTx.CaO  , U*10, MTx.MgO             , U*4), MTx.FerrousSlag.mMeltingPoint, OM.stack(MT.Steel, 45*U), OM.stack(MTx.DRISlag, 40*U), OM.stack(MT.CO, 53*U2));
-		RMx.EAF.addRecipe(0, 15, OMx.stacks(MTx.ImpureCementite, 75*U, MT.O, U*15, MTx.CaO  , U*6 , MTx.CalcinedDolomite, U*8), MTx.FerrousSlag.mMeltingPoint, OM.stack(MT.Steel, 45*U), OM.stack(MTx.DRISlag, 40*U), OM.stack(MT.CO, 53*U2));
-		RMx.EAF.addRecipe(0, 10, OMx.stacks(MTx.SpongeIron     , 75*U, MT.O, U*10, MTx.CaO  , U*10, MTx.MgO             , U*4), MTx.FerrousSlag.mMeltingPoint, OM.stack(MT.Steel, 45*U), OM.stack(MTx.DRISlag, 40*U), OM.stack(MT.CO, 8*2*U));
-		RMx.EAF.addRecipe(0, 10, OMx.stacks(MTx.SpongeIron     , 75*U, MT.O, U*10, MTx.CaO  , U*6 , MTx.CalcinedDolomite, U*8), MTx.FerrousSlag.mMeltingPoint, OM.stack(MT.Steel, 45*U), OM.stack(MTx.DRISlag, 40*U), OM.stack(MT.CO, 8*2*U));
-
-		// Metallurgical silicon in EAF. SiC also forms from SiO2 + C at lower temperatures (see Ceramics SSS recipe) and is reduced by SiO2 at higher temperatures.
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.SiO2, 3*U, MT.C  , 2*U), 2000+C, OM.stack(MT.Si,   U), OM.stack(MT.CO, 2*2*U)); // SiO2 + 2 C -> Si + 2 CO
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.SiO2, 3*U, MT.SiC, 4*U), 2000+C, OM.stack(MT.Si, 3*U), OM.stack(MT.CO, 2*2*U)); // SiO2 + 2 SiC -> 3 Si + 2 CO
-
-		// Pure phosphorus production in EAF
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.Apatite, 2*3*U, MT.SiO2, 9*U, MT.C, 5*U), 1850, OM.stack(MTx.Slag, 3*5*U), OM.stack(MT.CaCl2, U), OM.stack(MTx.P_CO_Gas, 12*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MTx.Hydroxyapatite, 4*U, MT.SiO2, 6*U, MT.C, 3*U), 1850, OM.stack(MTx.Slag, 10*U), OM.stack(MTx.P_CO_Gas, 36*U5));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.Phosphorite, 2*3*U, MT.SiO2, 9*U, MT.C, 5*U), 1850, OM.stack(MTx.Slag, 3*5*U), OM.stack(MT.CaF2, U), OM.stack(MTx.P_CO_Gas, 12*U));
-		for (OreDictMaterial phosphorus : new OreDictMaterial[] { MT.Phosphorus, MT.PhosphorusBlue, MT.PhosphorusRed, MT.PhosphorusWhite}) {
-			RMx.EAF.addRecipe(0, OMx.stacks(phosphorus, 13*U, MT.SiO2, 3*3*U, MT.C, 5*U), 1850, OM.stack(MTx.Slag, 3*5*U), OM.stack(MTx.P_CO_Gas, 12*U));
-		}
-		RMx.EAF.addRecipe(0, OMx.stacks(MTx.P2O5, 7*U, MT.C, 5*U), 1850, OM.stack(MTx.P_CO_Gas, 12*U));
-
-		addFerrotungstenRecipes();
-
-		addHighSpeedSteelRecipes();
-
-		// TMS-196
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 42*U, MT.Cr      , 4 *U, MT.Al, 8*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT .Mo       , U  , MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 26*U, MT.Nichrome, 20*U, MT.Al, 8*U, MT.Co, 4*U, MT.Ru, 2*U, MT.Ta, U, MT .Mo       , U  , MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.Ni, 29*U, MT.Nichrome, 10*U, MT.Al, 8*U, MT.Co, 3*U, MT.Ru, 2*U, MT.Ta, U, MTx.Hastelloy, 9*U, MT.W, U, MT.Re, U), MTx.TMS196.mMeltingPoint, OM.stack(MTx.TMS196, 64*U));
 	}
-
-	private void addHighSpeedSteelRecipes() {
-		final OreDictMaterial HSS = MT.TungstenSteel;
-
-		// HSS is Cr-V Steel (Fe115C4Cr6V2Mn2Si) + 9 FeW = 18 wt% W. If the Cr-V Steel ingredients are in the EAF instead, they alloy into it first.
-		RMx.EAF.addRecipe(0, OMx.stacks(MTx.CrVSteel, 7 *U, MTx.FeW, U), HSS.mMeltingPoint, OM.stack(HSS, 8*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(HSS         , 17*U, MT.Mo  , U), MTx.HSSM.mMeltingPoint, OM.stack(MTx.HSSM, 18*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MTx.HSSM    , 17*U, MT.Co  , U), MT.HSSE.mMeltingPoint, OM.stack(MT.HSSE, 18*U));
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.HSSE     , 8 *U, MT.Ta4HfC5, U), MTx.HSSTHC.mMeltingPoint, OM.stack(MTx.HSSTHC, 9*U));
-
-		// Ground and rolled HSS-M
-		RM.Lathe.addRecipe1(true, 16, 256, stickLong.mat(MTx.HSSM, 1), stick.mat(MT.HSSG, 1), dustSmall.mat(MTx.HSSM, 2));
-		RM.RollingMill.addRecipe1(true, 16, 256, stickLong.mat(MTx.HSSM, 1), plate.mat(MTx.HSSR, 1));
-
-		// Reinforced with superhard (Os,Ir)B2
-		RMx.Sintering.addRecipeX(true, 96, 2048, ST.array(ST.tag(3), dust.mat(MT.HSSE, 15), dust.mat(MT.Osmiridium, 1), dust.mat(MT.B, 2)), ingot.mat(MT.HSSS, 18));
-
-		// Sputtered with TiN. The LV Drill is made of a rod and a screw instead of a tool head.
-		if (Gt6xMod.isEnabled(Electronics.class)) {
-			ICondition<OreDictPrefix> coatable = prefix -> prefix == stick || prefix == screw || (prefix.contains(TOOL_HEAD) && !prefix.contains(NEEDS_SHARPENING));
-			RMx.VacuumChamber.add(new RecipeMapHandlerMaterial(MTx.HSSM, MT.N.gas(U20, true), 64, 256, NF, MTx.HSSTiN, dustTiny.mat(MT.Ti, 1), true, coatable));
-		}
-	}
-
-	private static final OreDictMaterial[] CALCITE_FLUXES = {MT.CaCO3, MT.STONES.Limestone, MT.Chalk};
 
 	/**
 	 * Adds blast furnace recipes for a material, as ore chunks + flux and/or as (pre-fluxed) sinters,
@@ -1035,6 +791,273 @@ public class Metallurgy extends GT6XFeature {
 				);
 			}
 		}
+	}
+
+	private void addChemicalRefinementRecipes() {
+		// Separation of mineral sands. The sifter is only half as efficient
+		for (OreDictMaterial[] mineralSand : mineralSands()) {
+			RM.MagneticSeparator.addRecipe1(true, 16, 32, new long[]{10000, 10000, 1000, 2500, 1000}, dust.mat(mineralSand[0], 10), dust.mat(MT.OREMATS.Magnetite, 7), dust.mat(mineralSand[1], 3), nugget.mat(MT.Au, 1), dustTiny.mat(MT.OREMATS.Ferrovanadium, 1), dustTiny.mat(MT.TiO2, 1));
+			RM.Sifting          .addRecipe1(true, 16, 64, new long[]{10000, 10000, 1000, 2500, 1000}, dust.mat(mineralSand[0], 20), dust.mat(MT.OREMATS.Magnetite, 7), dust.mat(mineralSand[1], 13), nugget.mat(MT.Au, 1), dustTiny.mat(MT.OREMATS.Ferrovanadium, 1), dustTiny.mat(MT.TiO2, 1));
+		}
+
+		// Precipitation of Zn, P containing off-gases
+		// Cd is lost when condensing directly
+		RM.Freezer.addRecipe1(true, 16, 16, ST.tag(0), FL.array(MTx.ZnCdVapour.gas(U, true)), ZL_FS, nugget.mat(MT.Zn, 8));
+		RM.Freezer.addRecipe1(true, 16, 16, ST.tag(0), FL.array(MTx.P_CO_Gas.gas(6*U, true)), FL.array(MT.CO.gas(5*U, false)), gem.mat(MT.P, 1));
+		RM.Bath   .addRecipe1(true, 0, 128, ST.tag(0), FL.array(MTx.ZnCdVapour.gas(U, true)), FL.array(MT.Zn.liquid(8*U9, false)));
+		RM.Bath   .addRecipe1(true, 0, 256, ST.tag(0), FL.array(MTx.P_CO_Gas.gas(6*U, true)), FL.array(MT.CO.gas(5*U, false)), gem.mat(MT.P, 1));
+
+		// Acidic leaching for electrowinning
+		RM.Bath.addRecipe1(true, 0, 256, new long[] { 1000 }, dust.mat(MTx.ZnO, 1), MT.H2SO4.liquid(7*U, true), MTx.ZnLeachingSolution.liquid(9*U, false), crushedCentrifugedTiny.mat(MTx.ZRR, 9));
+		RM.Bath.addRecipe1(true, 0, 256, new long[] { 1000 }, dust.mat(MT.OREMATS.Smithsonite, 5), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MTx.ZnLeachingSolution.liquid(9*U, false), MT.CO2.gas(3*U, false)), crushedCentrifugedTiny.mat(MTx.ZRR, 9));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.CdO, 2), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.H2O.liquid(3*U, false)), dust.mat(MTx.CdSO4, 6));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.Cd, 1), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.H.gas(2*U, false)), dust.mat(MTx.CdSO4, 6));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.CdSO4, 6), FL.array(MT.H2S.gas(3*U, true)), FL.array(MT.H2SO4.liquid(7*U, false)), dust.mat(MTx.CdS, 2));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.OREMATS.Garnierite, 1), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.CyanVitriol.liquid(6*U, false), MT.H2O.liquid(3*U, false)));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.CoO, 2), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.RedVitriol.liquid(6*U, false), MT.H2O.liquid(3*U, false)));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.MnO, 1), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.GrayVitriol.liquid(6*U, false), MT.H2O.liquid(3*U, false)));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.MnO2, 1), MT.SO2.gas(3*U, true), MT.GrayVitriol.liquid(6*U, false), NI);
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.OREMATS.Cassiterite, 1), FL.array(MT.HCl.gas(8*U, true)), FL.array(MT.StannicChloride.liquid(5*U, false), MT.H2O.liquid(6*U, false)));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.Fayalite, 7), MT.HCl.gas(8*U, true), MTx.FeCl2Solution.liquid(12*U, false), dust.mat(MT.SiO2, 3));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.Olivine, 7), FL.array(MT.HCl.gas(8*U, true)), FL.array(MTx.FeCl2Solution.liquid(6*U, false), MTx.MgCl2Solution.liquid(6*U, false)), dust.mat(MT.SiO2, 3));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.OREMATS.Malachite, 5), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.BlueVitriol.liquid(6*U, false), MT.H2O.liquid(6*U2, false), MT.CO2.gas(3*U2, false)));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT        .Azurite  , 5), FL.array(MT.H2SO4.liquid(7*U, true)), FL.array(MT.BlueVitriol.liquid(6*U, false), MT.H2O.liquid(12*U3, false), MT.CO2.gas(6*U3, false)));
+
+		// Gold Cyanidation
+		RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MT.Au, 2), FL.array(MTx.NaCNSolution.liquid(24*U, true), MT.O.gas(U, true)), FL.array(MTx.NaAuC2N2.liquid(12*U, false), MTx.NaOHSolution.liquid(12*U, false)));
+		RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MT.Au, 2), FL.array(MTx.KCNSolution.liquid(24*U, true), MT.O.gas(U, true)), FL.array(MTx.KAuC2N2.liquid(12*U, false), MTx.KOHSolution.liquid(12*U, false)));
+
+		RM.Bath.addRecipe1(true,  0,  256, new long[] {10000, 5000, 5000, 5000, 5000, 5000}, crushedPurified    .mat(MT.Au, 1), FL.array(MTx.NaCNSolution.liquid(6*U, true)), FL.array(MTx.NaAuC2N2.liquid(3*U, false), MTx.NaOHSolution.liquid(3*U, false), MT.H2O.liquid(3*U4, false)), crushedCentrifuged.mat(MT.Au, 1), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2));
+		RM.Bath.addRecipe1(true,  0,  256, new long[] {10000, 5000, 5000, 5000, 5000, 5000}, crushedPurifiedTiny.mat(MT.Au, 9), FL.array(MTx.NaCNSolution.liquid(6*U, true)), FL.array(MTx.NaAuC2N2.liquid(3*U, false), MTx.NaOHSolution.liquid(3*U, false), MT.H2O.liquid(3*U4, false)), crushedCentrifuged.mat(MT.Au, 1), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2));
+		RM.Bath.addRecipe1(true,  0,  256, new long[] {10000, 5000, 5000, 5000, 5000, 5000}, crushedPurified    .mat(MT.Au, 1), FL.array(MTx.KCNSolution .liquid(6*U, true)), FL.array(MTx.KAuC2N2 .liquid(3*U, false), MTx.KOHSolution .liquid(3*U, false), MT.H2O.liquid(3*U4, false)), crushedCentrifuged.mat(MT.Au, 1), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2));
+		RM.Bath.addRecipe1(true,  0,  256, new long[] {10000, 5000, 5000, 5000, 5000, 5000}, crushedPurifiedTiny.mat(MT.Au, 9), FL.array(MTx.KCNSolution .liquid(6*U, true)), FL.array(MTx.KAuC2N2 .liquid(3*U, false), MTx.KOHSolution .liquid(3*U, false), MT.H2O.liquid(3*U4, false)), crushedCentrifuged.mat(MT.Au, 1), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2), crushedCentrifugedTiny.mat(MT.Au, 2));
+
+		for (FluidStack water : FL.waters(6000)) {
+			RM.Electrolyzer.addRecipe1(true, 32, 64, ST.tag(0), FL.array(MTx.NaAuC2N2.liquid(6 * U, true), water), FL.array(MTx.HCN.gas(6 * U, false), MT.H.gas(U, false), MT.O.gas(U, false)), dust.mat(MT.Au, 1), dust.mat(MT.NaOH, 3));
+			RM.Electrolyzer.addRecipe1(true, 32, 64, ST.tag(0), FL.array(MTx.KAuC2N2.liquid(6 * U, true), water), FL.array(MTx.HCN.gas(6 * U, false), MT.H.gas(U, false), MT.O.gas(U, false)), dust.mat(MT.Au, 1), dust.mat(MT.KOH, 3));
+		}
+
+		// Ba, Sr chemistry
+		for (OreDictMaterial coal : ANY.Coal.mToThis) if (coal != MT.Graphene) {
+			RM.BurnMixer.addRecipe2(true, 16, 32, dust.mat(MT.OREMATS.Barite, 6), dust.mat(coal, 2), NF, MT.CO2.gas(6*U, false), dust.mat(MTx.BaS, 1));
+			RM.BurnMixer.addRecipe2(true, 16, 32, dust.mat(MT.OREMATS.Celestine, 6), dust.mat(coal, 2), NF, MT.CO2.gas(6*U, false), dust.mat(MTx.SrS, 1));
+		}
+		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MTx.BaS, 1), MT.NitricAcid.liquid(10*U, true), MT.H2S.gas(3*U, false), dust.mat(MTx.BaNO3, 1));
+		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MTx.BaS, 1), MT.HCl.gas(4*U, true), MT.H2S.gas(3*U, false), dust.mat(MTx.BaCl2, 1));
+		for (FluidStack water : FL.waters(3000)) {
+			RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MTx.BaS, 1), FL.array(water, MT.CO2.gas(3 * U, true)), FL.array(MT.H2S.gas(3 * U, false)), dust.mat(MTx.BaCO3, 1));
+			RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MTx.SrS, 1), FL.array(water, MT.CO2.gas(3 * U, true)), FL.array(MT.H2S.gas(3 * U, false)), dust.mat(MTx.SrCO3, 1));
+		}
+		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MTx.BaCO3, 1), FL.array(MT.HCl.gas(4*U, true)), FL.array(MT.H2O.liquid(3*U, false), MT.CO2.gas(3*U, false)), dust.mat(MTx.BaCl2, 1));
+		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MTx.BaO, 3), MT.Al.liquid(2*U, true), MT.Ba.liquid(3*U, false), dust.mat(MT.Al2O3, 5));
+		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MTx.SrO, 3), MT.Al.liquid(2*U, true), MT.Sr.liquid(3*U, false), dust.mat(MT.Al2O3, 5));
+
+		// Carbonates, Acetates
+		for (FluidStack water : FL.waters(3000)) {
+			RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MT.Na2CO3, 6), FL.array(MT.GrayVitriol.liquid(6*U, true), water), FL.array(MTx.Na2SO4Solution.liquid(10 * U, false)), dust.mat(MTx.MnCO3, 2));
+			RM.Mixer.addRecipe1(true, 16, 32, dust.mat(MTx.MnCO3, 2), FL.array(MTx.AceticAcid.liquid(2*U, true), FL.mul(water, 3)), FL.array(MT.CO2.gas(3*U, false)), dust.mat(MTx.MnOAc2, 5));
+			RM.Mixer.addRecipe1(true, 16, 32, dust.mat(MTx.CoO, 2), FL.array(MTx.AceticAcid.liquid(2*U, true), FL.mul(water, 3)), ZL_FS, dust.mat(MTx.CoOAc2, 5));
+		}
+		RM.Mixer.addRecipe0(true, 16, 64, FL.array(MT.GrayVitriol.liquid(6 * U, true), MTx.Na2CO3Solution.liquid(9*U, true)), FL.array(MTx.Na2SO4Solution.liquid(10 * U, false)), dust.mat(MTx.MnCO3, 2));
+
+		// Metal oxides from thermal decomposition
+		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.BaCO3, 1), NF, MT.CO2.gas(3*U, false), dust.mat(MTx.BaO, 1));
+		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.BaNO3, 1), ZL_FS, FL.array(MT.NO2.gas(6*U, false), MT.O.gas(U, false)), dust.mat(MTx.BaO, 1));
+		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.SrCO3, 1), NF, MT.CO2.gas(3*U, false), dust.mat(MTx.SrO, 1));
+		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.MnCO3, 2), NF, MT.CO2.gas(3*U, false), dust.mat(MTx.MnO, 1));
+		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.FeCO3, 2), NF, MT.CO2.gas(3*U, false), dust.mat(MTx.FeO, 2));
+		RMx.Thermolysis.addRecipe1(true, 16, 256, dust.mat(MTx.Co3O4, 7), NF, MT.O.gas(U, false), dust.mat(MTx.CoO, 6));
+		RMx.Thermolysis.addRecipe0(true, 16, 512, FL.array(MT.GreenVitriol.liquid(12*U, true)), FL.array(MT.SO2.gas(3*U, false), MT.SO3.gas(4*U, false)), dust.mat(MT.Fe2O3, 5));
+		RMx.Thermolysis.addRecipe0(true, 16, 256, FL.array(MT.PinkVitriol.liquid(6*U, true)), FL.array(MT.SO2.gas(3*U, false), MT.O.gas(U, false)), dust.mat(MTx.MgO, 2));
+		RMx.Thermolysis.addRecipe1(true, 16, 128, dust.mat(MTx.HgO, 1), ZL_FS, FL.array(MT.Hg.liquid(U2, false), MT.O.gas(U2, false)));
+
+		// Bayer waste products processing
+		RM.Centrifuge.addRecipe1(true, 16, 256, new long[] {10000, 3000, 2000, 1000, 1000, 500, 50}, dust.mat(MTx.RedMud, 1), dustTiny.mat(MT.Fe2O3, 9), dustTiny.mat(MT.Sodalite, 9), dustTiny.mat(MT.OREMATS.Wollastonite, 9), dustTiny.mat(MT.TiO2, 9), dustTiny.mat(MT.AlO3H3, 9), dustTiny.mat(MTx.Sc2O3, 9));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.Sc2O3, 5), MT.HF.gas(12*U, true), MT.H2O.liquid(9*U, false), dust.mat(MTx.ScF3, 8));
+
+		RM.Drying.addRecipe0(true, 16, 6000, MTx.BayerLiquor.liquid(6*U, true), FL.DistW.make(3000), dust.mat(MT.NaOH, 3));
+		RM.Electrolyzer.addRecipe1(true, 64, 128, new long[] {10000, 2000}, ST.tag(1), FL.array(MTx.BayerLiquor.liquid(6*U, true), MT.Hg.liquid(9*U8, true)), FL.array(MTx.GaAmalgam.liquid(10*U8, false), MT.H.gas(U2, false), FL.Water.make(2250)), dust.mat(MT.NaOH, 3), dustSmall.mat(MT.V2O5, 7));
+
+		for (FluidStack water : FL.waters(1500)) {
+			RM.Mixer.addRecipe0(true, 16, 192, FL.array(MTx.GaAmalgam.liquid(10 * U, true), MTx.NaOHSolution.liquid(6 * U, true), water, FL.Oxygen.make(1500)), FL.array(MT.Hg.liquid(9 * U, false)), dust.mat(MTx.NaGaOH4, 10));
+			RM.Mixer.addRecipe1(true, 16, 192, dust.mat(MT.NaOH, 3), FL.array(MTx.GaAmalgam.liquid(10 * U, true), FL.mul(water, 3), FL.Oxygen.make(1500)), FL.array(MT.Hg.liquid(9 * U, false)), dust.mat(MTx.NaGaOH4, 10));
+		}
+		RM.Electrolyzer.addRecipe2(true, 64, 512, ST.tag(1), dust.mat(MTx.NaGaOH4, 10), ZL_FS, FL.array(FL.Water.make(1500), FL.Oxygen.make(1500), MTx.NaOHSolution.liquid(6*U, false)), dust.mat(MT.Ga, 1));
+		RM.Bath.addRecipe1(true, 0, 100, dust.mat(MTx.NaGaOH4, 20), MT.HCl.gas(4*U, true), FL.Saltwater.make(16000), dust.mat(MTx.Ga2O3, 5));
+		RM.Roasting.addRecipe1(true, 16, 64, dust.mat(MT.Ga, 2), MT.O.gas(3*U, true), NF, dust.mat(MTx.Ga2O3, 5));
+
+		// Zn byproducts
+		RM.Bath.addRecipe1(true, 0, 256  , dustTiny.mat(MT.Zn, 1), FL.array(MTx.ZnLeachingSolution.liquid(9  *U, true)), FL.array(MT.WhiteVitriol.liquid(6  *U, false), MT.H2O.liquid(3  *U, false)), dustTiny.mat(MT.Cd, 1));
+		RM.Bath.addRecipe1(true, 0, 256*9, dust    .mat(MT.Zn, 1), FL.array(MTx.ZnLeachingSolution.liquid(9*9*U, true)), FL.array(MT.WhiteVitriol.liquid(6*9*U, false), MT.H2O.liquid(3*9*U, false)), dust    .mat(MT.Cd, 1));
+		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MTx.ZnSlag, 1), MT.H2SO4.liquid(8*U, true), MTx.GeGaInSulfateSolution.liquid(7*U, false), dust.mat(MT.SiO2, 1), dust.mat(MT.CaSO4, 1));
+		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MTx.ZRR, 1), MT.H2SO4.liquid(8*U, true), MTx.GeGaInSulfateSolution.liquid(7*U, false), dust.mat(MTx.Tl2SO4, 1));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MTx.TannicAcid, 1), MTx.GeGaInSulfateSolution.liquid(7*U, true), MTx.GaInSulfateSolution.liquid(7*U, false), dust.mat(MTx.GeTannate, 1));
+
+		for (FluidStack water : FL.waters(1000)) {
+			RM.Electrolyzer.addRecipe1(true, 64, 64, dust.mat(MTx.Tl2SO4, 7), FL.array(FL.mul(water, 3)), FL.array(MT.H2SO4.liquid(7 * U, false), MT.O.gas(U, false)), dust.mat(MT.Tl, 2));
+			RM.Bath.addRecipe1(true, 0, 512, dust.mat(MTx.GeTannate, 1), FL.mul(water, 2), MTx.Tannin.liquid(2 * U, false), dust.mat(MTx.GeO2, 1));
+		}
+		RM.Bath.addRecipe1(true, 0, 64, dust.mat(MT.NaOH, 2*3), MTx.GaInSulfateSolution.liquid(7*U, true), MTx.GaOHNa2SO4Solution.liquid(11*U, false), dust.mat(MTx.InO3H3, 2), dustTiny.mat(MTx.InO3H3, 3));
+		RM.Drying.addRecipe1(true, 16, 18000, dust.mat(MTx.InO3H3, 14), NF, FL.DistW.make(9000), dust.mat(MTx.In2O3, 5));
+		RM.Bath.addRecipe1(true, 0, 256, dust.mat(MT.NaOH, 1), MTx.GaOHNa2SO4Solution.liquid(11*U, true), MTx.Na2SO4Solution.liquid(10*U, false), dust.mat(MTx.NaGaOH4, 3), dustTiny.mat(MTx.NaGaOH4, 3));
+
+		// Coal Ash byproducts
+		RM.MagneticSeparator.addRecipe1(true, 16, 144, new long[]{ 10000, 500, 500, 500, 500, 500 }, dust.mat(MT.DarkAsh, 1), dustSmall.mat(MTx.CoalAshNonmagResidue, 3), dustSmall.mat(MT.OREMATS.Magnetite, 4), dustSmall.mat(MT.OREMATS.Ilmenite, 4), dustSmall.mat(MT.ClayRed, 4), dustSmall.mat(MT.ClayBrown, 4), dustSmall.mat(MT.Bentonite, 4));
+		RM.Bath.addRecipe1(true, 0, 64, new long[]{ 2500, 2500, 2500 }, dust     .mat(MTx.CoalAshNonmagResidue, 3), MT.H2SO4.liquid(7*U , true), MTx.CoalAshLeachingSolution.liquid(8*U , false), dustSmall.mat(MT.OREMATS.Wollastonite, 12), dustSmall.mat(MT.SiO2, 6), dustSmall.mat(MT.C, 6));
+		RM.Bath.addRecipe1(true, 0, 64, new long[]{ 625 , 625 , 625  }, dustSmall.mat(MTx.CoalAshNonmagResidue, 3), MT.H2SO4.liquid(7*U4, true), MTx.CoalAshLeachingSolution.liquid(8*U4, false), dustSmall.mat(MT.OREMATS.Wollastonite, 12), dustSmall.mat(MT.SiO2, 6), dustSmall.mat(MT.C, 6));
+		// 1/4 Ge(SO4)2 + 2/4 H2C2O4 -> 1/4 Ge(C2O4)2 + 2/4 H2SO4
+		RM.Bath.addRecipe1(true, 0, 1080, OM.dust(MTx.OxalicAcid, 4*8*U), FL.array(MTx.CoalAshLeachingSolution.liquid(216*U, true)), FL.array(MT.VitriolOfClay.liquid(7*17*U, false), MT.H2O.liquid(21*3*U, false), MTx.DiluteH2SO4.liquid(4*10*U, false)), OM.dust(MTx.GeOxalate, 2*13*U));
+		RMx.Thermolysis.addRecipe1(true, 16, 64, dust.mat(MTx.GeOxalate, 13), ZL_FS, FL.array(MT.CO.gas(4*U, false), MT.CO2.gas(6*U, false)), dust.mat(MTx.GeO2, 3));
+		RMx.Thermolysis.addRecipe1(true, 16, 16, dustSmall.mat(MTx.GeOxalate, 13), ZL_FS, FL.array(MT.CO.gas(U, false), MT.CO2.gas(6*U4, false)), dustSmall.mat(MTx.GeO2, 3));
+
+		// GeO2 reduction in mixer
+		RM.Mixer.addRecipe1(true, 16, 64, dust.mat(MTx.GeO2, 3), MT.H.gas(4*U, true), MT.H2O.liquid(6*U, false), dust.mat(MT.Ge, 1));
+
+		// Pollucite, Lepidolite
+		for (FluidStack water : FL.waters(3000))
+			RM.Bath.addRecipeX(true, 0, 520, ST.array(dust.mat(MT.OREMATS.Pollucite, 26), dust.mat(MTx.CaO, 8), dust.mat(MT.CaCl2, 3)), water, MTx.CsRbClSolution.liquid(5 * U, false), dust.mat(MT.OREMATS.Wollastonite, 20), dust.mat(MT.Al2O3, 5));
+		RM.Bath.addRecipe1(true, 0, 512, dust.mat(MT.OREMATS.Lepidolite, 21), MT.H2SO4.liquid(21*U, true), MTx.LepidoliteLeachingSolution.liquid(28*U, false), dust.mat(MT.SiO2, 12));
+		RM.Bath.addRecipe1(true, 0, 128, dust.mat(MT.KOH, 9), MTx.LepidoliteLeachingSolution.liquid(28*U, true), MTx.LiKRbSulfateSolution.liquid(30*U, false), dust.mat(MT.AlO3H3, 7));
+
+		RM.Bath.addRecipe1(true, 0, 500, OPx.cationXResin.mat(MT.H, 6), FL.array(MTx.CsRbClSolution.liquid(30*U, true)), FL.array(MTx.ConcHCl.liquid(30*U, false)), OPx.cationXResin.mat(MT.Cs, 5), OPx.cationXResin.mat(MT.Rb, 1));
+		RM.Bath.addRecipe1(true, 0, 900, OPx.cationXResin.mat(MT.H, 12), MTx.LiKRbSulfateSolution.liquid(60*U, true), MTx.DiluteH2SO4.liquid(60*U, false), OPx.cationXResin.mat(MT.K, 8), OPx.cationXResin.mat(MT.Li, 2), OPx.cationXResin.mat(MT.Rb, 2));
+	}
+
+	private void addMiscSinteringRecipes() {
+		// Sintering dusts into chunks
+		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dust,      1, NF, 16, 0, 0, NF, ingot , 1, ST.tag(1), NI, true, false, false, lowHeatSintering));
+		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dustSmall, 1, NF, 16, 0, 0, NF, chunk , 1, ST.tag(1), NI, true, false, false, lowHeatSintering));
+		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dustTiny,  1, NF, 16, 0, 0, NF, nugget, 1, ST.tag(1), NI, true, false, false, lowHeatSintering));
+		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dust,      1, NF, 96, 0, 0, NF, ingot , 1, ST.tag(1), NI, true, false, false, highHeatSintering));
+		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dustSmall, 1, NF, 96, 0, 0, NF, chunk , 1, ST.tag(1), NI, true, false, false, highHeatSintering));
+		RMx.Sintering.add(new RecipeMapHandlerPrefixSintering(dustTiny,  1, NF, 96, 0, 0, NF, nugget, 1, ST.tag(1), NI, true, false, false, highHeatSintering));
+
+		// misc sintering
+		RMx.Sintering.addRecipeX(true, 16, 64  , ST.array(ST.tag(2), dust.mat(MTx.CoO, 2), dust.mat(MT.Al2O3, 5)), dust.mat(MTx.CobaltBlue, 7));
+		RMx.Sintering.addRecipeX(true, 96, 2048, ST.array(ST.tag(2), dust.mat(MT.Ad, 3), dust.mat(MT.Vb, 1)), ingot.mat(MT.Vibramantium, 4));
+
+		// Sintered carbides and limonite to hematite
+		for (ItemStack coal : ST.array(dust.mat(MT.PetCoke, 1), dust.mat(MT.LigniteCoke, 3),  dust.mat(MT.CoalCoke, 1), dust.mat(MT.C, 1) )) {
+			RMx.Sintering.addRecipeX(true, 96, 334, ST.array(ST.tag(2), dust.mat(MT.W, 1), ST.copy(coal)), ingot.mat(MT.TungstenCarbide, 2));
+			RMx.Sintering.addRecipeX(true, 96, 1400, ST.array(ST.tag(3), dust.mat(MT.Ta, 4), dust.mat(MT.Hf, 1), ST.mul(5, coal)), ingot.mat(MT.Ta4HfC5, 10));
+			RMx.Sintering.addRecipeX(true, 96, 1746, ST.array(ST.tag(3), dust.mat(MT.Ke, 6), dust.mat(MT.Nq, 2), ST.mul(1, coal)), ingot.mat(MT.Trinaquadalloy, 9));
+		}
+	}
+
+	private void addMetallothermicReductionRecipes() {
+		// Aluminothermic reduction
+		RMx.Thermite.addRecipe(0, 10, OMx.stacks(MT.Al, 10*U, MT .V2O5 , 21*U), 600, OM.stack(MT.V , 6*U), OM.stack(MT.Al2O3, 25*U));
+		RMx.Thermite.addRecipe(0, 10, OMx.stacks(MT.Al, 10*U, MT .Nb2O5, 21*U), 600, OM.stack(MT.Nb, 6*U), OM.stack(MT.Al2O3, 25*U));
+		RMx.Thermite.addRecipe(0, 10, OMx.stacks(MT.Al, 10*U, MT .Ta2O5, 21*U), 600, OM.stack(MT.Ta, 6*U), OM.stack(MT.Al2O3, 25*U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Cr2O3, 5 *U), 600, OM.stack(MT.Cr, 2*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.MoO3 , 4 *U), 600, OM.stack(MT.Mo,   U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT .WO3  , 4 *U), 600, OM.stack(MT.W ,   U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MT .MnO2 , 3 *U), 600, OM.stack(MT.Mn, 3*U), OM.stack(MT.Al2O3, 10*U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.MnO  , 3 *U), 600, OM.stack(MT.Mn, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT .Fe2O3, 5 *U), 600, OM.stack(MT.Fe, 2*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 8 , OMx.stacks(MT.Al, 8 *U, MT.OREMATS.Magnetite, 21*U), 600, OM.stack(MT.Fe, 9*U), OM.stack(MT.Al2O3, 20*U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.FeO  , 6 *U), 600, OM.stack(MT.Fe, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 8 , OMx.stacks(MT.Al, 8 *U, MTx.Co3O4, 21*U), 600, OM.stack(MT.Co, 9*U), OM.stack(MT.Al2O3, 20*U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.CoO  , 6 *U), 600, OM.stack(MT.Co, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.BaO  , 3 *U), 600, OM.stack(MT.Ba, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.SrO  , 3 *U), 600, OM.stack(MT.Sr, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT .Li2O , 9 *U), 600, OM.stack(MT.Li, 6*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MT .SiO2 , 9 *U), 600, OM.stack(MT.Si, 3*U), OM.stack(MT.Al2O3, 10*U));
+		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MTx.GeO2 , 9 *U), 600, OM.stack(MT.Ge, 3*U), OM.stack(MT.Al2O3, 10*U));
+		RMx.Thermite.addRecipe(0, 4 , OMx.stacks(MT.Al, 4 *U, MT.OREMATS.Cassiterite, 3*U), 600, OM.stack(MT.Sn, 3*U), OM.stack(MT.Al2O3, 10*U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MT.OREMATS.Garnierite , 3*U), 600, OM.stack(MT.Ni, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.CuO  , 3 *U), 600, OM.stack(MT.Cu, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.PbO  , 3 *U), 600, OM.stack(MT.Pb, 3*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Sb2O3, 5 *U), 600, OM.stack(MT.Sb, 2*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Bi2O3, 5 *U), 600, OM.stack(MT.Bi, 2*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.In2O3, 5 *U), 600, OM.stack(MT.In, 2*U), OM.stack(MT.Al2O3, 5 *U));
+		RMx.Thermite.addRecipe(0, 2 , OMx.stacks(MT.Al, 2 *U, MTx.Ga2O3, 5 *U), 600, OM.stack(MT.Ga, 2*U), OM.stack(MT.Al2O3, 5 *U));
+
+		// Calcinothermic reduction
+		RMx.Thermite.addRecipe(0, 5, OMx.stacks(MT.Ca, 5*U, MT .V2O5 , 7*U), 600, OM.stack(MT.V , 2*U), OM.stack(MTx.CaO, 10*U));
+		RMx.Thermite.addRecipe(0, 5, OMx.stacks(MT.Ca, 5*U, MT .Nb2O5, 7*U), 600, OM.stack(MT.Nb, 2*U), OM.stack(MTx.CaO, 10*U));
+		RMx.Thermite.addRecipe(0, 5, OMx.stacks(MT.Ca, 5*U, MT .Ta2O5, 7*U), 600, OM.stack(MT.Ta, 2*U), OM.stack(MTx.CaO, 10*U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Cr2O3, 5*U), 600, OM.stack(MT.Cr, 2*U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.MoO3 , 4*U), 600, OM.stack(MT.Mo,   U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MT .WO3  , 4*U), 600, OM.stack(MT.W ,   U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MT .MnO2 , U  ), 600, OM.stack(MT.Mn,   U), OM.stack(MTx.CaO, 4 *U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.MnO  , U  ), 600, OM.stack(MT.Mn,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MT .Fe2O3, 5*U), 600, OM.stack(MT.Fe, 2*U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 4, OMx.stacks(MT.Ca, 4*U, MT.OREMATS.Magnetite, 7*U), 600, OM.stack(MT.Fe, 3*U), OM.stack(MTx.CaO, 8*U));
+		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, U  , MTx.FeO  , 2*U), 600, OM.stack(MT.Fe,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 4, OMx.stacks(MT.Ca, 4*U, MTx.Co3O4, 7*U), 600, OM.stack(MT.Co, 3*U), OM.stack(MTx.CaO, 8 *U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.CoO  , 2*U), 600, OM.stack(MT.Co,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.BaO  , U  ), 600, OM.stack(MT.Ba,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.SrO  , U  ), 600, OM.stack(MT.Sr,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MT .SiO2 , 3*U), 600, OM.stack(MT.Si,   U), OM.stack(MTx.CaO, 4 *U));
+		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MTx.GeO2 , 3*U), 600, OM.stack(MT.Ge,   U), OM.stack(MTx.CaO, 4 *U));
+		RMx.Thermite.addRecipe(0, 2, OMx.stacks(MT.Ca, 2*U, MT.OREMATS.Cassiterite, U), 600, OM.stack(MT.Sn   , U), OM.stack(MTx.CaO, 4*U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MT.OREMATS.Garnierite , U), 600, OM.stack(MT.Ni   , U), OM.stack(MTx.CaO, 2*U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.CuO  , U  ), 600, OM.stack(MT.Cu,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 1, OMx.stacks(MT.Ca, U  , MTx.PbO  , U  ), 600, OM.stack(MT.Pb,   U), OM.stack(MTx.CaO, 2 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Sb2O3, 5*U), 600, OM.stack(MT.Sb, 2*U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Bi2O3, 5*U), 600, OM.stack(MT.Bi, 2*U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.In2O3, 5*U), 600, OM.stack(MT.In, 2*U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.Ga2O3, 5*U), 600, OM.stack(MT.Ga, 2*U), OM.stack(MTx.CaO, 6 *U));
+		RMx.Thermite.addRecipe(0, 3, OMx.stacks(MT.Ca, 3*U, MTx.ScF3 , 8*U), 600, OM.stack(MT.Sc, 2*U), OM.stack(MT.CaF2, 9 *U));
+		RMx.Thermite.addRecipe(0, 4, OMx.stacks(MT.Ca, 4*U, MT.Adamantine, 7*U), 600, OM.stack(MT.Ad, 3*U), OM.stack(MTx.CaO, 8*U));
+
+		// Silicothermic reduction
+
+		// reduction to FeV: 2 V2O5 + 5 Fe3Si + 5 CaO -> 4 FeV + 11 Fe (steel) + 5 CaSiO3
+		// Leftover steel in the vessel alloys with the next Fe3Si into Electrical Steel, so that has to work too: 2 V2O5 + 5 Fe15Si + 5 CaO -> 4 FeV + 71 Fe (steel) + 5 CaSiO3
+		RMx.Thermite.addRecipe(0, OMx.stacks(MT.V2O5, 14*U, MTx.Fe3Si         , 20*U, MTx.CaO, 10*U), 1650+C, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 11*U), OM.stack(MTx.Slag, 25*U));
+		RMx.Thermite.addRecipe(0, OMx.stacks(MT.V2O5, 14*U, MT.ElectricalSteel, 80*U, MTx.CaO, 10*U), 1650+C, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 71*U), OM.stack(MTx.Slag, 25*U));
+
+		// Direct alloying with vanadium slag, bypasses V2O5: 2 FeV2O4 + 4 Fe3Si + 4 CaO -> 4 FeV + 10 Fe (steel) + 4 CaSiO3
+		// In a hot converter, the steel and Fe3Si may alloy into Electrical Steel first: 2 FeV2O4 + 4 Fe15Si + 4 CaO -> 4 FeV + 58 Fe (steel) + 4 CaSiO3
+		RMx.Thermite.addRecipe(0, OMx.stacks(MTx.Coulsonite, 14*U, MTx.Fe3Si         , 16*U, MTx.CaO, 8*U), MT.VanadiumSteel.mMeltingPoint, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 10*U), OM.stack(MTx.Slag, 20*U));
+		RMx.Thermite.addRecipe(0, OMx.stacks(MTx.Coulsonite, 14*U, MT.ElectricalSteel, 64*U, MTx.CaO, 8*U), MT.VanadiumSteel.mMeltingPoint, OM.stack(MT.VanadiumSteel, 8*U), OM.stack(MT.Steel, 58*U), OM.stack(MTx.Slag, 20*U));
+
+		// Reduction of As, Sb with Fe
+		RM.Mixer.addRecipe2(true, 16, 64, dust.mat(MTx.As2O3, 5), dust.mat(MT.Fe, 2), ZL_FS, FL.array(MT.As.gas(2*U, false)), dust.mat(MT.Fe2O3, 5));
+		RM.Mixer.addRecipe2(true, 16, 64, dust.mat(MT.OREMATS.Realgar, 2), dust.mat(MT.Fe, 1), ZL_FS, FL.array(MT.As.gas(U, false)), dust.mat(MTx.FeS, 2));
+		RM.Mixer.addRecipe2(true, 16, 64, dust.mat(MT.OREMATS.Stibnite, 5), dust.mat(MT.Fe, 3), ZL_FS, FL.array(MT.Sb.liquid(2*U, false)), dust.mat(MTx.FeS, 6));
+	}
+
+	private void addConverterRecipes() {
+		// (Acidic/simple) Bessemer Process
+		RMx.Bessemer.addRecipe(0, 3, OMx.stacks(OM.stack(MT .PigIron          , 12*U), OM.stack(MT.Air, 6*U)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 10*U));
+		RMx.Bessemer.addRecipe(0, 3, OMx.stacks(OM.stack(MT .IronCast         , 12*U), OM.stack(MT.Air, 6*U)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 10*U));
+		RMx.Bessemer.addRecipe(0, 6, OMx.stacks(OM.stack(MTx.Cementite        , 12*U), OM.stack(MT.Air, 9*U)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 10*U));
+		RMx.Bessemer.addRecipe(0, 6, OMx.stacks(OM.stack(MTx.MeteoricCementite, 12*U), OM.stack(MT.Air, 9*U)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 10*U));
+
+		OreDictMaterialStack[][] fluxes = new OreDictMaterialStack[][] {
+				OMx.stacks(MTx.MgO, U, MTx.CaO, U),
+				OMx.stacks(MTx.CalcinedDolomite, 2*U),
+		};
+		for (OreDictMaterialStack[] flux : fluxes) {
+			// Basic Bessemer Process
+			RMx.Bessemer.addRecipe(0, 3, Code.concatArrays(OMx.stacks(OM.stack(MT .PigIron          , 18*U), OM.stack(MT.Air, 9*U)), OMx.mul(2, flux)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 16*U), OM.stack(MTx.ConverterSlag, 4*U));
+			RMx.Bessemer.addRecipe(0, 3, Code.concatArrays(OMx.stacks(OM.stack(MT .IronCast         , 18*U), OM.stack(MT.Air, 6*U)), OMx.mul(2, flux)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 16*U), OM.stack(MTx.ConverterSlag, 4*U));
+			RMx.Bessemer.addRecipe(0, 6, Code.concatArrays(OMx.stacks(OM.stack(MTx.Cementite        , 18*U), OM.stack(MT.Air, 12*U)), OMx.mul(2, flux)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 16*U), OM.stack(MTx.ConverterSlag, 4*U));
+			RMx.Bessemer.addRecipe(0, 6, Code.concatArrays(OMx.stacks(OM.stack(MTx.MeteoricCementite, 18*U), OM.stack(MT.Air, 12*U)), OMx.mul(2, flux)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 16*U), OM.stack(MTx.ConverterSlag, 4*U));
+
+			// Basic Oxygen Process
+			RMx.BOF.addRecipe(0, 4, Code.concatArrays(OMx.stacks(OM.stack(MT .PigIron          , 18*U), OM.stack(MT.O, 4*U)), OMx.mul(2, flux)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 17*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 7*2*U));
+			RMx.BOF.addRecipe(0, 3, Code.concatArrays(OMx.stacks(OM.stack(MT .IronCast         , 18*U), OM.stack(MT.O, 3*U)), OMx.mul(2, flux)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 17*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 9*U));
+			RMx.BOF.addRecipe(0, 6, Code.concatArrays(OMx.stacks(OM.stack(MTx.Cementite        , 18*U), OM.stack(MT.O, 6*U)), OMx.mul(2, flux)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 17*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 10*2*U));
+			RMx.BOF.addRecipe(0, 6, Code.concatArrays(OMx.stacks(OM.stack(MTx.MeteoricCementite, 18*U), OM.stack(MT.O, 6*U)), OMx.mul(2, flux)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 17*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 10*2*U));
+
+			RMx.BOF.addRecipe(0, 4, Code.concatArrays(OMx.stacks(OM.stack(MT .PigIron          , 10*U), OM.stack(MTx.HBI, 15*U), OM.stack(MT.O, 4*U)), OMx.mul(2, flux)), MT .PigIron          .mMeltingPoint, OM.stack(MT.Steel        , 24*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 23*2*U5));
+			RMx.BOF.addRecipe(0, 3, Code.concatArrays(OMx.stacks(OM.stack(MT .IronCast         , 10*U), OM.stack(MTx.HBI, 15*U), OM.stack(MT.O, 3*U)), OMx.mul(2, flux)), MT .IronCast         .mMeltingPoint, OM.stack(MT.Steel        , 24*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 2*2*U+8*2*U5));
+			RMx.BOF.addRecipe(0, 5, Code.concatArrays(OMx.stacks(OM.stack(MTx.Cementite        , 10*U), OM.stack(MTx.HBI, 15*U), OM.stack(MT.O, 6*U)), OMx.mul(2, flux)), MTx.Cementite        .mMeltingPoint, OM.stack(MT.Steel        , 24*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 5*2*U+8*2*U5));
+			RMx.BOF.addRecipe(0, 5, Code.concatArrays(OMx.stacks(OM.stack(MTx.MeteoricCementite, 10*U), OM.stack(MTx.HBI, 15*U), OM.stack(MT.O, 6*U)), OMx.mul(2, flux)), MTx.MeteoricCementite.mMeltingPoint, OM.stack(MT.MeteoricSteel, 24*U), OMx.stacks(MTx.ConverterSlag, 4*U, MT.CO, 5*2*U+8*2*U5));
+		}
+
+		// Vanadium slag route: 2 (Fe5C)6V2 + 19 O -> 58 Fe (steel) + 2 FeV2O4 + 11 CO (the remaining C stays in the steel)
+		RMx.Bessemer.addRecipe(0, 15, OMx.stacks(MTx.VPigIron, 64*U, MT.Air, 42*U), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 50*U), OM.stack(MTx.Coulsonite, 14*U)); // like for pig iron, 1/6 of the Fe is lost
+		RMx.BOF     .addRecipe(0, 14, OMx.stacks(MTx.VPigIron, 64*U, MT.O  , 19*U), MTx.VPigIron.mMeltingPoint, OM.stack(MT.Steel, 58*U), OM.stack(MTx.Coulsonite, 14*U), OM.stack(MT.CO, 11*2*U));
+
+
+		// Converter slag reprocessing
+		RM.MagneticSeparator.addRecipe1(true, 512, 128, new long[]{500, 1000, 2500, 5000, 400, 400}, dust.mat(MTx.ConverterSlag, 1), dustSmall.mat(MTx.CaO, 4), dustSmall.mat(MTx.MgO, 4), dustSmall.mat(MT.OREMATS.Wollastonite, 4), dustSmall.mat(MTx.FeO, 4), dustSmall.mat(MT.Phosphorus, 4), dustSmall.mat(MTx.MnO, 4));
+		RM.MagneticSeparator.addRecipe1(true, 512, 128, new long[]{100, 1000, 6250, 2500, 75 , 75 }, dust.mat(MTx.DRISlag      , 1), dustSmall.mat(MTx.CaO, 4), dustSmall.mat(MTx.MgO, 4), dustSmall.mat(MT.OREMATS.Wollastonite, 4), dustSmall.mat(MTx.FeO, 4), dustSmall.mat(MT.Phosphorus, 4), dustSmall.mat(MTx.MnO, 4));
 	}
 
 	private void addFerrotungstenRecipes() {
