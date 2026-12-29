@@ -2075,19 +2075,19 @@ public class MTx {
 	FeW = alloy(16614, "Ferrotungsten", SET_METALLIC, 80, 80, 100)
 			.uumAloy(0, MT.Fe, U, MT.W, U),
 	// HSLA with more C, V and Cr, turns into HSS by adding FeW
-	CrVSteel = alloymachine(16615, "Chromium-Vanadium Steel", SET_METALLIC, 150, 150, 165, MAGNETIC_PASSIVE, PIPES)
+	CrVSteel = alloymachine(16615, "Chromium-Vanadium Steel", SET_METALLIC, 130, 100, 130, MAGNETIC_PASSIVE, PIPES)
 			.uumMcfg(126, MT.Fe, 115*U, MT.C, 4*U, MT.Cr, 6*U, MT.V, 2*U, MT.Mn, 2*U, MT.Si, U)
 			.heat(1780, MT.Fe.mBoilingPoint)
 			.qual(3, 6.0, 2560, 2),
 	// Only exists as coated tool heads, rods and screws
-	HSSTiN = create(16616, "HSS-TiN", 220, 180, 70, 255, UNBURNABLE)
+	HSSTiN = create(16616, "HSS-TiN", 108, 93, 148, 255, UNBURNABLE)
 			.setTextures(SET_SHINY)
 			.put(DECOMPOSABLE, ALLOY, MELTING, COATED)
 			.setMcfg(0, HSSM, 9*U, MT.Ti, U, MT.N, U)
 			.tooltip("HSS-M + TiN")
 			.heat(HSSM)
 			.qual(3, 14.0, 8192, 4),
-	HSSTHC = alloymachine(16617, "HSS-THC", SET_METALLIC, 60, 110, 70, UNBURNABLE) // composition and melting point are set below, because they depend on HSS-E
+	HSSTHC = alloymachine(16617, "HSS-THC", SET_METALLIC, 58, 82, 63, UNBURNABLE) // composition and melting point are set below, because they depend on HSS-E
 			.qual(3, 16.0, 10240, 4),
 	NULL = null
 	;

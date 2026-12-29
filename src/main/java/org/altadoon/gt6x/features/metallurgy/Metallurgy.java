@@ -111,7 +111,6 @@ public class Metallurgy extends GT6XFeature {
 	@Override
 	public void afterGt6PostInit() {
 		changeRecipes();
-		renameTungstensteel();
 	}
 
 	private void createPrefixes() {
@@ -177,7 +176,7 @@ public class Metallurgy extends GT6XFeature {
 				.tooltip("Fe" + NUM_SUB[96] + "CMn" + NUM_SUB[2] + "Si(V,Nb,Ti)"); // microalloyed with any one of V, Nb or Ti, see changeAlloySmeltingRecipes()
 
 		// Basic high-speed steel (T1), which the special grades in MTx are based on
-		MT.TungstenSteel.uumMcfg(144, MT.Fe, 124*U, MT.C, 4*U, MT.W, 9*U, MT.Cr, 6*U, MT.V, 2*U, MT.Mn, 2*U, MT.Si, U).heat(2086, feBoilingPoint).qual(3, 10.0, 5120, 3).setLocal("High-Speed Steel");
+		MT.TungstenSteel.uumMcfg(144, MT.Fe, 124*U, MT.C, 4*U, MT.W, 9*U, MT.Cr, 6*U, MT.V, 2*U, MT.Mn, 2*U, MT.Si, U).heat(2086, feBoilingPoint).qual(3, 10.0, 5120, 3);
 		MT.TungstenCarbide.qual(3, 14.0, 5120, 3);
 		MT.HSSE.heat(MT.TungstenSteel).qual(3, 12.0,  6144, 4);
 		MT.HSSS.heat(MT.TungstenSteel).qual(3, 14.0, 12288, 4);
@@ -383,8 +382,9 @@ public class Metallurgy extends GT6XFeature {
 			MT.VanadiumSteel.addAlloyingRecipe(new OreDictConfigurationComponent(2, OM.stack(steel, U), OM.stack(MT.V, U)));
 		}
 
-		// back to ferrosilicon by adding Si: Fe15Si + 4 Si -> 5 Fe3Si
+		// back to ferrosilicon by adding Si: Fe15Si + 4 Si -> 5 Fe3Si or 3 Fe + Si -> Fe3Si
 		MTx.Fe3Si.addAlloyingRecipe(new OreDictConfigurationComponent(5, OM.stack(MT.ElectricalSteel, 4*U), OM.stack(MT.Si, U)));
+		MTx.Fe3Si.addAlloyingRecipe(new OreDictConfigurationComponent(4, OM.stack(MT.Steel, 3*U), OM.stack(MT.Si, U)));
 
 		// HSLA: Fe96Mn2Si(V,Nb,Ti), ignoring the carbon content. Steel and Fe3Si may alloy into Electrical Steel first, the ratios remain correct in that case.
 		MT.HSLA.addAlloyingRecipe(new OreDictConfigurationComponent(100, OM.stack(MT.Steel, 90*U), OM.stack(MTx.Fe3Si         , 4*U), OM.stack(MTx.FeMn, 4*U), OM.stack(MT.VanadiumSteel, 2*U)));
@@ -409,21 +409,6 @@ public class Metallurgy extends GT6XFeature {
 
 		MTx.BaS.addAlloyingRecipe(new OreDictConfigurationComponent(1, OM.stack(MT.OREMATS.Barite, 3*U), OM.stack(MT.C, U)));
 		MTx.SrS.addAlloyingRecipe(new OreDictConfigurationComponent(1, OM.stack(MT.OREMATS.Celestine, 3*U), OM.stack(MT.C, U)));
-	}
-
-	/** Many GT6 names contain a hardcoded "Tungstensteel" instead of the local name of the material */
-	@SuppressWarnings("unchecked")
-	private void renameTungstensteel() {
-		if (LanguageHandler.sUseFile) return; // names are customised by the user
-		Map<String, String> names = (Map<String, String>) UT.Reflection.getFieldContent(LanguageHandler.class, "BACKUPMAP");
-		if (names == null) {
-			Log.LOG.warn("Failed to rename Tungstensteel");
-			return;
-		}
-		for (Map.Entry<String, String> name : new ArrayList<>(names.entrySet())) {
-			if (name.getValue() != null && name.getValue().contains("Tungstensteel"))
-				LanguageHandler.set(name.getKey(), name.getValue().replace("Tungstensteel", MT.TungstenSteel.getLocal()));
-		}
 	}
 
 	private void changePrefixNames() {
@@ -940,7 +925,7 @@ public class Metallurgy extends GT6XFeature {
 		for (ItemStack coal : ST.array(dust.mat(MT.PetCoke, 1), dust.mat(MT.LigniteCoke, 3),  dust.mat(MT.CoalCoke, 1), dust.mat(MT.C, 1) )) {
 			RMx.Sintering.addRecipeX(true, 96, 334, ST.array(ST.tag(2), dust.mat(MT.W, 1), ST.copy(coal)), ingot.mat(MT.TungstenCarbide, 2));
 			RMx.Sintering.addRecipeX(true, 96, 1400, ST.array(ST.tag(3), dust.mat(MT.Ta, 4), dust.mat(MT.Hf, 1), ST.mul(5, coal)), ingot.mat(MT.Ta4HfC5, 10));
-			RMx.Sintering.addRecipeX(true, 96, 1746, ST.array(ST.tag(3), dust.mat(MT.Ke, 6), dust.mat(MT.Nq, 2), ST.mul(1, coal)), ingot.mat(MT.Trinaquadalloy, 9));
+			RMx.Sintering.addRecipeX(true, 192, 1746, ST.array(ST.tag(3), dust.mat(MT.Ke, 6), dust.mat(MT.Nq, 2), ST.mul(1, coal)), ingot.mat(MT.Trinaquadalloy, 9));
 		}
 	}
 
@@ -1084,52 +1069,52 @@ public class Metallurgy extends GT6XFeature {
 		// Carbothermic reduction with sponge iron: 10 WO3 + (8 Pig Iron + Fe2SiO4) + 30 C + CaO -> 10 FeW + CaSiO3 + 32 CO
 		RMx.EAF.addRecipe(0, OMx.stacks(MT.WO3, 40*U, MTx.SpongeIron, 15*U, MTx.CaO, 2*U, MT.C, 30*U), reductionTemp, OM.stack(MTx.FeW, 20*U), OM.stack(MTx.Slag, 5*U), OM.stack(MT.CO, 32*2*U));
 
-		// Direct smelting of tungstate ores. Like the other ores, they contain 1 SiO2 of gangue per 2 metal atoms, which binds 1 CaO or MnO.
-		// Ferberite has enough Fe by itself: FeWO4 + 4 C + CaO -> FeW + CaSiO3 + 4 CO
-		RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Ferberite, 6*U, MT.C, 4*U, MTx.CaO, 2*U), reductionTemp, OM.stack(MTx.FeW, 2*U), OM.stack(MTx.Slag, 5*U), OM.stack(MT.CO, 4*2*U));
+		// Direct smelting of tungstate ores. Like in the BF, the iron ores contain 3/5 U of SiO2 gangue per 2 Fe atoms, which turns into 1 U of slag with 2/5 U of CaO.
+		// The tungstate ores contain the same amount per 6 U (1 W atom).
+		// Ferberite has enough Fe by itself, only its gangue needs CaO: 5 FeWO4 + 20 C + CaO -> 5 FeW + CaSiO3 + 20 CO
+		RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Ferberite, 30*U, MT.C, 20*U, MTx.CaO, 2*U), reductionTemp, OM.stack(MTx.FeW, 10*U), OM.stack(MTx.Slag, 5*U), OM.stack(MT.CO, 20*2*U));
 
-		// The others need added Fe, as metal, iron ore or sponge iron. {material, U, Fe atoms, O atoms, SiO2 molecules, C atoms}
+		// The others need added Fe, as metal, iron ore or sponge iron. {material, U, Fe atoms, O atoms, U of slag from the gangue, C atoms}
 		// Iron ore turns into sponge iron (8 Pig Iron + Fe2SiO4) if it is heated together with C. The C content of its pig iron is rounded from 1.6 to 2.
 		final Object[][] ironSources = {
 				{MT.Steel, 1L, 1L, 0L, 0L, 0L}, {MT.Fe, 1L, 1L, 0L, 0L, 0L},
 				{MTx.FeO, 4L, 2L, 2L, 1L, 0L}, {MT.Fe2O3, 5L, 2L, 3L, 1L, 0L}, {MT.OREMATS.Magnetite, 14L, 6L, 8L, 3L, 0L},
-				{MTx.SpongeIron, 15L, 10L, 2L, 1L, 2L}
+				{MTx.SpongeIron, 15L, 10L, 2L, 5L, 2L}
 		};
 		for (Object[] source : ironSources) {
 			final OreDictMaterial iron = (OreDictMaterial)source[0];
 			final long amount = (Long)source[1], fe = (Long)source[2];
 			final long O = (Long)source[3]; // each O needs 1 more C
-			final long oreGangue = (Long)source[4]; // SiO2 from the iron ore
+			final long ironSlag = (Long)source[4];
 			final long extraC = O - (Long)source[5];
 
-			// Scheelite already contains CaO, so it needs SiO2 as flux instead (minus what the iron ore contains):
-			// CaWO4 + Fe + 3 C + SiO2 -> FeW + CaSiO3 + 3 CO
-			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Scheelite, 6*fe*U, iron, amount*U, MT.C, (3*fe+extraC)*U, MT.SiO2, 3*(fe-oreGangue)*U), reductionTemp,
+			// The gangue and some added SiO2 bind all of the CaO and MnO. The added SiO2 is rounded to whole units to keep the recipes small.
+			// Scheelite and Huebnerite have 1 W per added Fe, so they need 3 U of SiO2 per Fe, minus 3/5 U per U of slag from the gangue.
+			long silica = Math.round(3*fe - 0.6*(fe + ironSlag));
+
+			// Scheelite: CaWO4 + Fe + 3 C + SiO2 -> FeW + CaSiO3 + 3 CO
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Scheelite, 6*fe*U, iron, amount*U, MT.C, (3*fe+extraC)*U, MT.SiO2, silica*U), reductionTemp,
 					OM.stack(MTx.FeW, 2*fe*U), OM.stack(MTx.Slag, 5*fe*U), OM.stack(MT.CO, (3*fe+O)*2*U));
 
-			// Huebnerite, the gangue binds the MnO: MnWO4 + Fe + 3 C (+ SiO2) -> FeW + MnSiO3 + 3 CO. Only the gangue of iron ore needs CaO.
-			if (oreGangue == 0) {
-				RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Huebnerite, 6*fe*U, iron, amount*U, MT.C, 3*fe*U), reductionTemp,
-						OM.stack(MTx.FeW, 2*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MT.CO, 3*fe*2*U));
-			} else {
-				RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Huebnerite, 6*fe*U, iron, amount*U, MT.C, (3*fe+extraC)*U, MTx.CaO, 2*oreGangue*U), reductionTemp,
-						OM.stack(MTx.FeW, 2*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MTx.Slag, 5*oreGangue*U), OM.stack(MT.CO, (3*fe+O)*2*U));
-			}
+			// Huebnerite: MnWO4 + Fe + 3 C + SiO2 -> FeW + MnSiO3 + 3 CO
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Huebnerite, 6*fe*U, iron, amount*U, MT.C, (3*fe+extraC)*U, MT.SiO2, silica*U), reductionTemp,
+					OM.stack(MTx.FeW, 2*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MT.CO, (3*fe+O)*2*U));
 
-			// Wolframite, half Ferberite and half Huebnerite: FeMn(WO4)2 + Fe + 7 C + CaO -> 2 FeW + MnSiO3 + CaSiO3 + 7 CO
-			RMx.EAF.addRecipe(0, OMx.stacks(MTx.Wolframite, 12*fe*U, iron, amount*U, MT.C, (7*fe+extraC)*U, MTx.CaO, 2*(fe+oreGangue)*U), reductionTemp,
-					OM.stack(MTx.FeW, 4*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MTx.Slag, 5*(fe+oreGangue)*U), OM.stack(MT.CO, (7*fe+O)*2*U));
+			// Wolframite, half Ferberite and half Huebnerite, so 2 W (and twice the gangue) per added Fe: FeMn(WO4)2 + Fe + 7 C + SiO2 -> 2 FeW + MnSiO3 + 7 CO
+			silica = Math.round(3*fe - 0.6*(2*fe + ironSlag));
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.Wolframite, 12*fe*U, iron, amount*U, MT.C, (7*fe+extraC)*U, MT.SiO2, silica*U), reductionTemp,
+					OM.stack(MTx.FeW, 4*fe*U), OM.stack(MTx.MnSlag, 5*fe*U), OM.stack(MT.CO, (7*fe+O)*2*U));
 		}
 	}
 
 	private void addFerromanganeseRecipes() {
 		// Mn oxides are never reduced to pure Mn here (pure Mn is made electrolytically or metallothermically). Instead, they are co-reduced with
 		// iron oxides into high-carbon ferromanganese (HCFM, Fe2Mn2C) or ferromanganese (FeMn), both with Fe:Mn = 1:1.
-		// Like the other ores, the Mn ores contain silica gangue in the ratio that 1 flux per 2 metal atoms turns into CaSiO3 slag.
+		// Like the other ores, the Mn ores contain 3/5 U of SiO2 gangue per 2 metal atoms, which turns into 1 U of slag (with 2/5 U of CaO or 1/5 U of MnO).
 		// - BF (fluxed): HCFM + normal slag, ~80% Fe and Mn recovery.
 		// - EAF, discard slag method (fluxed with lime): FeMn directly + normal slag, ~80% Fe and Mn recovery.
-		// - EAF, duplex slag method (no flux): the gangue silica binds MnO into MnSiO3 slag, so more MnO2 is needed to get HCFM.
-		//   The slag is smelted again with pyrolusite into silicomanganese, which refines HCFM into FeMn. All Mn is recovered this way.
+		// - EAF, duplex slag method (no flux): the gangue silica binds MnO into MnSiO3 slag, so a bit more Mn than Fe is needed to get HCFM.
+		//   The slag is smelted again with Mn oxide and quartz into silicomanganese, which refines HCFM into FeMn. All Mn is recovered this way.
 
 		// Note: MnO2 and MnO have a common divider of 1, so 1 U of them is one formula unit (1 Mn atom).
 
@@ -1145,43 +1130,44 @@ public class Metallurgy extends GT6XFeature {
 		addBlastFurnaceRecipes(MTx.Bixbyite, 50, true, true, CALCITE_FLUXES, 10, MTx.Slag, 26, 4, MTx.HCFM.liquid(20*U, false));
 
 		// EAF, discard slag method: FeMn directly; about 1 in 5 of both the Fe and Mn is lost to the slag as FeO and MnO.
-		// 1 CaO per 2 metal atoms forms CaSiO3 (5 U each) with the gangue. The C removes the O of the reduced metals.
+		// 2 U of CaO per 10 metal atoms forms 5 U of CaSiO3 with the gangue. The C removes the O of the reduced metals.
 		final long discardTemp = 1500+C;
-		// Fe5Mn5 -> 4 FeMn + FeO + MnO, 5 CaO -> 25 + 2 + 2 = 29 U slag
-		RMx.EAF.addRecipe(0, OMx.stacks(MTx.Bixbyite , 25*U, MTx.CaO, 10*U, MT.C, 13*U), discardTemp, OM.stack(MTx.FeMn, 8*U), OM.stack(MTx.Slag, 29*U), OM.stack(MT.CO, 13*2*U)); // 15 - 2 = 13 O
+		// Fe5Mn5 -> 4 FeMn + FeO + MnO, 1 CaO -> 5 + 2 + 2 = 9 U slag
+		RMx.EAF.addRecipe(0, OMx.stacks(MTx.Bixbyite , 25*U, MTx.CaO, 2*U, MT.C, 13*U), discardTemp, OM.stack(MTx.FeMn, 8*U), OM.stack(MTx.Slag, 9*U), OM.stack(MT.CO, 13*2*U)); // 15 - 2 = 13 O
 		for (OreDictMaterial mn : new OreDictMaterial[] {MT.MnO2, MTx.MnO}) {
 			final long o = (mn == MT.MnO2 ? 2 : 1); // O per Mn
 			long O;
-			// Fe5Mn5 -> 4 FeMn + FeO + MnO, 5 CaO -> 25 + 2 + 2 = 29 U slag
+			// Fe5Mn5 -> 4 FeMn + FeO + MnO, 1 CaO -> 5 + 2 + 2 = 9 U slag
 			O = 5 + 5*o - 2;
-			RMx.EAF.addRecipe(0, OMx.stacks(MTx.FeO, 10*U, mn, 5*U, MTx.CaO, 10*U, MT.C, O*U), discardTemp, OM.stack(MTx.FeMn, 8*U), OM.stack(MTx.Slag, 29*U), OM.stack(MT.CO, O*2*U));
-			// Fe6Mn6 -> 5 FeMn + FeO + MnO, 6 CaO -> 30 + 2 + 2 = 34 U slag
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.FeO, 10*U, mn, 5*U, MTx.CaO, 2*U, MT.C, O*U), discardTemp, OM.stack(MTx.FeMn, 8*U), OM.stack(MTx.Slag, 9*U), OM.stack(MT.CO, O*2*U));
+			// Fe6Mn6 -> 5 FeMn + FeO + MnO, 6 + 2 + 2 = 10 U slag. The CaO is rounded from 2.4 to 2 U to keep the recipe small.
 			O = 8 + 6*o - 2;
-			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Magnetite, 14*U, mn, 6*U, MTx.CaO, 12*U, MT.C, O*U), discardTemp, OM.stack(MTx.FeMn, 10*U), OM.stack(MTx.Slag, 34*U), OM.stack(MT.CO, O*2*U));
-			// Fe10Mn10 -> 8 FeMn + 2 FeO + 2 MnO, 10 CaO -> 50 + 4 + 4 = 58 U slag
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Magnetite, 14*U, mn, 6*U, MTx.CaO, 2*U, MT.C, O*U), discardTemp, OM.stack(MTx.FeMn, 10*U), OM.stack(MTx.Slag, 10*U), OM.stack(MT.CO, O*2*U));
+			// Fe10Mn10 -> 8 FeMn + 2 FeO + 2 MnO, 2 CaO -> 10 + 4 + 4 = 18 U slag
 			O = 15 + 10*o - 4;
-			RMx.EAF.addRecipe(0, OMx.stacks(MT.Fe2O3, 25*U, mn, 10*U, MTx.CaO, 20*U, MT.C, O*U), discardTemp, OM.stack(MTx.FeMn, 16*U), OM.stack(MTx.Slag, 58*U), OM.stack(MT.CO, O*2*U));
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.Fe2O3, 25*U, mn, 10*U, MTx.CaO, 4*U, MT.C, O*U), discardTemp, OM.stack(MTx.FeMn, 16*U), OM.stack(MTx.Slag, 18*U), OM.stack(MT.CO, O*2*U));
 		}
 
-		// EAF, duplex slag method, step 1: HCFM (Fe2Mn2C) + MnSiO3. Without flux, every gangue SiO2 (half the number of metal atoms) binds one MnO.
+		// EAF, duplex slag method, step 1: HCFM (Fe2Mn2C) + MnSiO3. Without flux, every gangue SiO2 (1 per 10 metal atoms, rounded to keep the recipes small) binds one MnO.
 		// The C removes the O of the reduced metals, plus 1 C per HCFM.
 		final long duplexTemp = 1500+C;
 		for (OreDictMaterial mn : new OreDictMaterial[] {MT.MnO2, MTx.MnO}) {
 			final long o = (mn == MT.MnO2 ? 2 : 1); // O per Mn
 			long O;
-			// Fe2Mn6 + 4 SiO2 -> HCFM + 4 MnSiO3
-			O = 6 + 4*o - 4;
-			RMx.EAF.addRecipe(0, OMx.stacks(MTx.Bixbyite , 10*U, mn, 4*U, MT.C, (O+1)*U), duplexTemp, OM.stack(MTx.HCFM, 5*U), OM.stack(MTx.MnSlag, 20*U), OM.stack(MT.CO, O*2*U));
-			O = 3 + 6*o - 4;
-			RMx.EAF.addRecipe(0, OMx.stacks(MT.Fe2O3     , 5 *U, mn, 6*U, MT.C, (O+1)*U), duplexTemp, OM.stack(MTx.HCFM, 5*U), OM.stack(MTx.MnSlag, 20*U), OM.stack(MT.CO, O*2*U));
-			O = 2 + 6*o - 4;
-			RMx.EAF.addRecipe(0, OMx.stacks(MTx.FeO      , 4 *U, mn, 6*U, MT.C, (O+1)*U), duplexTemp, OM.stack(MTx.HCFM, 5*U), OM.stack(MTx.MnSlag, 20*U), OM.stack(MT.CO, O*2*U));
-			// Fe6Mn18 + 12 SiO2 -> 3 HCFM + 12 MnSiO3
-			O = 8 + 18*o - 12;
-			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Magnetite, 14*U, mn, 18*U, MT.C, (O+3)*U), duplexTemp, OM.stack(MTx.HCFM, 15*U), OM.stack(MTx.MnSlag, 60*U), OM.stack(MT.CO, O*2*U));
-			// Step 2: silicomanganese from the slag and Mn oxide (whose gangue adds 1 SiO2 per 2 Mn): MnSiO3 + 2 MnOx (+ SiO2) + C -> Mn3Si2 + CO
+			// Fe4Mn5 + SiO2 -> 2 HCFM + MnSiO3
+			O = 12 + o - 1;
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.Bixbyite , 20*U, mn,   U, MT.C, (O+2)*U), duplexTemp, OM.stack(MTx.HCFM, 10*U), OM.stack(MTx.MnSlag, 5*U), OM.stack(MT.CO, O*2*U));
+			O = 6 + 5*o - 1;
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.Fe2O3     , 10*U, mn, 5*U, MT.C, (O+2)*U), duplexTemp, OM.stack(MTx.HCFM, 10*U), OM.stack(MTx.MnSlag, 5*U), OM.stack(MT.CO, O*2*U));
+			O = 4 + 5*o - 1;
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.FeO      , 8 *U, mn, 5*U, MT.C, (O+2)*U), duplexTemp, OM.stack(MTx.HCFM, 10*U), OM.stack(MTx.MnSlag, 5*U), OM.stack(MT.CO, O*2*U));
+			// Fe6Mn7 + SiO2 -> 3 HCFM + MnSiO3
+			O = 8 + 7*o - 1;
+			RMx.EAF.addRecipe(0, OMx.stacks(MT.OREMATS.Magnetite, 14*U, mn, 7*U, MT.C, (O+3)*U), duplexTemp, OM.stack(MTx.HCFM, 15*U), OM.stack(MTx.MnSlag, 5*U), OM.stack(MT.CO, O*2*U));
+			// Step 2: silicomanganese from the slag, Mn oxide and quartz: MnSiO3 + 2 MnOx + SiO2 + C -> Mn3Si2 + CO
+			// The gangue of the Mn oxide provides some of the SiO2, the added amount is rounded from 2.4 to 2 U.
 			O = 3 + 2*o + 2;
-			RMx.EAF.addRecipe(0, OMx.stacks(MTx.MnSlag, 5*U, mn, 2*U, MT.C, O*U), 1650+C, OM.stack(MTx.SiMn, 5*U), OM.stack(MT.CO, O*2*U));
+			RMx.EAF.addRecipe(0, OMx.stacks(MTx.MnSlag, 5*U, mn, 2*U, MT.SiO2, 2*U, MT.C, O*U), 1650+C, OM.stack(MTx.SiMn, 5*U), OM.stack(MT.CO, O*2*U));
 		}
 		// Step 3: silicothermic refining of HCFM. Si and C are oxidised by iron ore, and the silica is bound by lime:
 		// Fe2Mn2C + 2 Mn3Si2 + 3 Fe2O3 + 4 CaO -> 8 FeMn + CO + 4 CaSiO3
@@ -1295,9 +1281,9 @@ public class Metallurgy extends GT6XFeature {
 			RM.Centrifuge       .addRecipe1(true, 16, 288, new long[]{7500, 5000, 2500, 2500, 2500}, IL.PFAA_Sands.getWithMeta(1, 3), dust.mat(MT.STONES.Granite, 8), dust.mat(MT.RedSand, 4), dustTiny.mat(MT.V2O5, 16), dustTiny.mat(MTx.PbO, 8), dustTiny.mat(MTx.Co3O4, 9));
 		}
 		if (IL.TROPIC_Sand_Black.exists()) {
-			RM.Sifting          .addRecipe1(true, 16, 144, new long[]{7500, 5000, 2500, 2500, 2500}, IL.TROPIC_Sand_Black.get(1), dust.mat(MT.STONES.Basalt, 3), dust.mat(MT.RedSand, 3), nugget.mat(MT.Au, 6), nugget.mat(MT.Cu, 12), nugget.mat(MT.OREMATS.Garnierite, 3));
-			RM.MagneticSeparator.addRecipe1(true, 16, 144, new long[]{7500, 5000, 2500, 2500, 2500}, IL.TROPIC_Sand_Black.get(1), dust.mat(MT.STONES.Basalt, 3), dust.mat(MT.RedSand, 6), dustTiny.mat(MT.Au, 12), dustTiny.mat(MT.Cu, 6), dustTiny.mat(MT.OREMATS.Garnierite, 6));
-			RM.Centrifuge       .addRecipe1(true, 16, 288, new long[]{7500, 5000, 2500, 2500, 2500}, IL.TROPIC_Sand_Black.get(1), dust.mat(MT.STONES.Basalt, 6), dust.mat(MT.RedSand, 3), dustTiny.mat(MT.V2O5, 12), dustTiny.mat(MT.Cu, 6), dustTiny.mat(MT.OREMATS.Garnierite, 3));
+			RM.Sifting          .addRecipe1(true, 16, 144, new long[]{7500, 5000, 2500, 2500, 2500}, IL.TROPIC_Sand_Black.get(1), dust.mat(MT.STONES.Basalt, 3), dust.mat(MTx.Ironsand, 3), nugget.mat(MT.RoseGold, 8), nugget.mat(MT.OREMATS.Garnierite, 3));
+			RM.MagneticSeparator.addRecipe1(true, 16, 144, new long[]{7500, 5000, 2500, 2500, 2500}, IL.TROPIC_Sand_Black.get(1), dust.mat(MT.STONES.Basalt, 3), dust.mat(MTx.Ironsand, 6), dustTiny.mat(MT.OREMATS.Ferrovanadium, 12), dustTiny.mat(MT.RoseGold, 15), dustTiny.mat(MT.OREMATS.Garnierite, 6));
+			RM.Centrifuge       .addRecipe1(true, 16, 288, new long[]{7500, 5000, 2500, 2500, 2500}, IL.TROPIC_Sand_Black.get(1), dust.mat(MT.STONES.Basalt, 6), dust.mat(MTx.Ironsand, 3), dustTiny.mat(MT.RoseGold, 15), dustTiny.mat(MT.Cu, 6), dustTiny.mat(MT.OREMATS.Garnierite, 3));
 		}
 	}
 
