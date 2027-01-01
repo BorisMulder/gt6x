@@ -2043,22 +2043,23 @@ public class MTx {
 			.uumMcfg(0, MT.Fe, U, MT.Mn, U, MT.O, 3*U) // Idealised as Fe:Mn = 1:1
 			.tooltip("(Mn,Fe)" + NUM_SUB[2] + "O" + NUM_SUB[3])
 			.heat(MT.Fe2O3),
-	HCFM = alloy(16606, "HighCarbonFerromanganese", SET_METALLIC, 120, 110, 110)
+	HCFM = alloy(16606, "HCFM", SET_METALLIC, 120, 110, 110)
 			.uumMcfg(0, MT.Fe, 2*U, MT.Mn, 2*U, MT.C, U)
 			.setLocal("High-Carbon Ferromanganese")
 			.heat(1250+C),
-	FeMn = alloy(16607, "Ferromanganese", SET_METALLIC, 170, 150, 150)
+	LCFM = alloy(16607, "LCFM", SET_METALLIC, 170, 150, 150)
 			.uumAloy(0, MT.Fe, U, MT.Mn, U)
+			.setLocal("Low-Carbon Ferromanganese")
 			.heat(1350+C),
 	// Mn-rich slag from the duplex slag method of ferromanganese smelting
-	MnSlag = create(16608, "Manganese Slag", 100, 120, 90, 255)
-			.setMcfg(5, MnO, U, MT.SiO2, 3*U)
-			.tooltip("MnSiO" + NUM_SUB[3])
+	MnSlag = create(16608, "Manganese-rich Slag", 100, 120, 90, 255)
+			.setMcfg(7, MnO, 2*U, MT.SiO2, 3*U)
+			.tooltip("Mn" + NUM_SUB[2] + "SiO" + NUM_SUB[4])
 			.setTextures(SET_FLINT)
 			.put(G_DUST, GEMS, MORTAR, BRITTLE)
-			.heat(1520, 3000),
+			.heat(1345+C, 3000),
 	SiMn = alloy(16609, "Silicomanganese", SET_METALLIC, 150, 150, 160)
-			.uumAloy(0, MT.Mn, 3*U, MT.Si, 2*U)
+			.uumMcfg(0, MT.Fe, 2*U, MT.Mn, 2*U, MT.Si, U) // Idealised as Fe:Mn = 1:1, like the ferromanganese it is refined into
 			.heat(1250+C),
 	VPigIron = alloy(16610, "Vanadium Pig Iron", SET_METALLIC, 110, 0, 150)
 			.uumMcfg(0, MT.PigIron, 15*U, MT.V, U) // same Fe:V ratio as Vanadium Magnetite
@@ -2140,7 +2141,7 @@ public class MTx {
 		Zincite.remove(DUSTS); Zincite.remove(PLANTS);
 		Massicot.remove(DUSTS); Massicot.remove(PLANTS);
 
-		for (OreDictMaterial noCentrifuge : new OreDictMaterial[] {FeCr2, Fe3Si, FeMn, SiMn, Mg2Si, FeW}) noCentrifuge.remove(CENTRIFUGE);
+		for (OreDictMaterial noCentrifuge : new OreDictMaterial[] {FeCr2, Fe3Si, LCFM, SiMn, Mg2Si, FeW}) noCentrifuge.remove(CENTRIFUGE);
 
 		MT.BlueSapphire  .uumMcfg(6, MT.Al2O3, 5*U, MT.Fe2O3, U);
 		MT.Ruby          .uumMcfg(6, MT.Al2O3, 5*U, Cr2O3, U);
